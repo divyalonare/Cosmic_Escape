@@ -1,0 +1,14 @@
+﻿main {
+  position: relative;
+  min-height: 100%;
+  background: #080d0ec9;
+  padding: calc(22px + env(safe-area-inset-top)) max(7%, (100% - 480px)/2) calc(30px + env(safe-area-inset-bottom));
+}
+a { display: inline-block; padding: 10px 0; color: #e2d4bb; }
+h1, h2 { font-family: Georgia, serif; }
+h1 { font-size: 36px; }
+h2 { font-size: 21px; color: #c9b188; margin-top: 25px; }
+p { color: #d2d9e2; line-height: 1.55; }
+ion-button { margin-top: 28px; text-transform: none; --border-radius: 7px; }
+.power { display:flex; gap:12px; }
+.power svg { width:24px; height:24px; flex-shrink:0; fill:none; stroke-width:1.6; stroke-linejoin:round; }

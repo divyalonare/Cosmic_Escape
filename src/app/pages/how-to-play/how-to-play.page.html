@@ -1,0 +1,31 @@
+﻿<ion-content>
+  <app-sky />
+  <main>
+    <a routerLink="/home">‹ Main menu</a>
+    <h1>How to play</h1>
+    <ion-button fill="outline" size="small" [disabled]="testing()" (click)="testVibration()">
+      Test Vibration
+    </ion-button>
+    <div role="status">{{ haptics.error() || result() }}</div>
+    <h2>Steer the ship</h2>
+    <p>Hold your Android phone steady in portrait during the countdown. Tilt left or right to move. A larger tilt moves you faster.</p>
+    <p>You can also hold either side of the screen or use the ← and → keys.</p>
+    <h2>Dodge the asteroids</h2>
+    <p>Start with three lives. Each hit costs one. The copper ring protects you for 1.5 seconds after a hit.</p>
+    <p>Every 30 seconds, new asteroids get faster and more frequent. Survive three minutes to reach Level 7, Event Horizon.</p>
+    <h2>Collect golden crystals</h2>
+    <p>Earn 50 points per crystal and 10 for every full second you survive. Finish a flight to save your score on this device.</p>
+    <h2>Catch power-ups</h2>
+    @for (kind of kinds; track kind) {
+      <p class="power">
+        <svg viewBox="-12 -12 24 24" aria-hidden="true" [attr.stroke]="powers[kind].color">
+          <path [attr.d]="powers[kind].path" />
+        </svg>
+        <span><strong [style.color]="powers[kind].color">{{ powers[kind].name }}
+          @if (powers[kind].seconds) { · {{ powers[kind].seconds }}s }
+        </strong><br>{{ descriptions[kind] }}</span>
+      </p>
+    }
+    <ion-button expand="block" routerLink="/game">Play Game</ion-button>
+  </main>
+</ion-content>

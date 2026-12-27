@@ -1,0 +1,14 @@
+﻿<ion-content [scrollY]="false">
+  <main>
+    <app-sky [menu]="true" />
+    <h1>Cosmic<br>Escape</h1>
+    <div class="launch">
+      <ion-button routerLink="/game">Play Game <span aria-hidden="true">→</span></ion-button>
+      <a routerLink="/how-to-play">How to play</a>
+      <p>◇ Best {{ storage.records().highScore }}
+        @if (storage.records().highestLevel) { · Top level {{ storage.records().highestLevel }} }
+        {{ storage.unavailable() ? '(session only)' : '' }}
+      </p>
+    </div>
+  </main>
+</ion-content>

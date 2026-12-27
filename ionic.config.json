@@ -1,0 +1,7 @@
+{
+  "name": "cosmic-escape",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

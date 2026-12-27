@@ -1,0 +1,33 @@
+﻿<ion-content [scrollY]="false">
+  <div class="game-container">
+    <app-sky [level]="phase() === 'countdown' ? 1 : stats().level" />
+    <canvas #gameCanvas width="720" height="1280" aria-label="Spaceship flight area"
+      [style.visibility]="phase() === 'countdown' ? 'hidden' : 'visible'"></canvas>
+    @switch (phase()) {
+      @case ('countdown') {
+        <section role="status">
+          <h1>Get ready</h1>
+          <strong>{{ countdown() }}</strong>
+          <p>{{ android ? 'Hold your phone steady in portrait to calibrate.' : 'Use the arrow keys or hold either side to steer.' }}</p>
+        </section>
+      }
+      @case ('playing') {
+        <div class="controls" (pointerdown)="steer($event)" (pointermove)="steer($event)"
+          (lostpointercapture)="release()" (pointerup)="release()" (pointercancel)="release()">
+          @if (touchOnly()) { <small>Hold left or right to steer</small> }
+        </div>
+        <app-game-hud [lives]="lives()" [stats]="stats()" [time]="time()" />
+      }
+      @case ('finished') {
+        <app-game-over [stats]="stats()" [time]="time()" [newBest]="newBest()"
+          [best]="storage.records().highScore" [unsaved]="storage.unavailable()" (replay)="startFlight()" />
+      }
+    }
+    @if (phase() !== 'finished') {
+      <a routerLink="/home" aria-label="Return to home">‹ <span>Home</span></a>
+    }
+    @if (android && haptics.error()) {
+      <div class="vibration-error" role="status">{{ haptics.error() }}</div>
+    }
+  </div>
+</ion-content>

@@ -1,0 +1,51 @@
+﻿.game-container {
+  position: relative;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+canvas {
+  position: relative;
+  width: min(100%, 56.25dvh);
+  height: auto;
+}
+a {
+  position: absolute;
+  left: 12px;
+  top: calc(8px + env(safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  gap: 8px;
+  text-decoration: none;
+  color: #e2d4bb;
+  font: 26px Georgia, serif;
+}
+span { font: 15px system-ui; }
+section {
+  position: absolute;
+  inset: 0;
+  background: #080d0e99;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 24px;
+}
+
+section { pointer-events:none; padding:24px; }
+h1 { font:36px Georgia, serif; margin:0; }
+strong { font:64px Georgia, serif; color:#e2bd78; }
+p { max-width:26ch; color:#e2d4bb; line-height:1.5; margin:0 auto; }
+.controls { position:absolute; inset:0; touch-action:none; user-select:none; }
+small { position:absolute; bottom:calc(6px + env(safe-area-inset-bottom)); width:100%; text-align:center; color:#c2c7ce; }
+.vibration-error {
+  position: absolute;
+  top: calc(108px + env(safe-area-inset-top));
+  max-width: 90%;
+  padding: 6px 10px;
+  background: #080d0ee6;
+  color: #e2d4bb;
+  pointer-events: none;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
