@@ -1,0 +1,86 @@
+﻿<ion-content [scrollY]="scene() !== 'brief'">
+  @if (scene() === 'brief') {
+    @let script = dialogue[selected];
+    @let finalLine = frame() === script.length - 1;
+    <section class="comic">
+      <header>
+        <button (click)="map()">‹ Map</button>
+        <small>{{ missions[selected].name }} · {{ frame()+1 }}/{{ script.length }}</small>
+        @if (selected < 3) { <button (click)="toggleVoice()" [attr.aria-pressed]="settings.value().voices">Voice {{ settings.value().voices ? 'on' : 'off' }}</button> }
+      </header>
+      @for (line of [script[frame()]]; track line[1]) {
+        <app-stage [level]="level()" [mission]="selected" [beat]="frame() % 3" [line]="line" />
+      }
+      @if (finalLine) {
+        <div class="launch">
+          <button (click)="brief(selected)">Replay</button>
+          <span>{{ missions[selected].goal }}</span>
+          <a [routerLink]="['/flight',selected+1]">Start</a>
+        </div>
+      } @else {
+        <button class="advance" (click)="next()">Tap anywhere to continue ›</button>
+      }
+    </section>
+  } @else {
+  <app-sky />
+  <main>
+    @if (scene() === 'intro') {
+      <header><small>Earth orbit · 2247</small><button (click)="map()">Skip intro →</button></header>
+      <app-intro [frame]="frame()" />
+      <h1>Broken Sky</h1>
+      <p class="caption" aria-live="polite">{{ titles[frame()] }}</p>
+    } @else {
+      <header>
+        @if (scene() === 'map') {
+          <a routerLink="/home">‹ Main menu</a>
+        } @else { <button (click)="map()">‹ Mission map</button> }
+        <b>{{ campaign.xp() }} XP</b>
+      </header>
+      @if (campaign.unavailable()) { <p>Campaign progress may only last this session.</p> }
+      @switch (scene()) {
+        @case ('map') {
+          @for (chapter of chapters; track chapter.title; let i = $index) {
+            @if (chapter.missions[0].id <= missions.length) {
+              <small>Chapter 0{{ i+1 }} · {{ chapter.location }}</small>
+              <h1>{{ chapter.title }}</h1>
+              <p>{{ cleared(i) }} of {{ chapter.missions.length }} missions complete</p>
+              <div class="route">
+                @for (mission of chapter.missions; track mission.id) {
+                  <button [disabled]="mission.id > campaign.completed()+1 || mission.id > missions.length" (click)="brief(mission.id-1)">
+                    <i>{{ mission.id <= campaign.completed() ? '✓' : '0' + mission.id }}</i>
+                    <span>{{ mission.name }}<em>{{ mission.id > missions.length ? 'Coming soon' : mission.id > campaign.completed()+1 ? 'Locked' : missions[mission.id-1].goal }}</em></span>
+                  </button>
+                }
+              </div>
+            } @else {
+              <article>
+                <small>Chapter 0{{ i+1 }} · {{ chapter.location }}</small>
+                <h2>{{ chapter.title }}</h2>
+                <em>{{ chapter.missions.length }} missions coming soon</em>
+                @if (campaign.completed() >= chapter.missions[0].id-1) {
+                  <details><summary>Preview missions</summary>
+                    @for (mission of chapter.missions; track mission.id) {
+                      <p>0{{ mission.id }} · {{ mission.name }}</p>
+                    }
+                  </details>
+                }
+              </article>
+            }
+          }
+          <footer><button (click)="scene.set('medals')">Achievements · {{ campaign.earned().length }}/{{ medals.length }}</button>
+          <button (click)="intro()">Replay intro</button></footer>
+        }
+        @case ('medals') {
+          <small>Campaign</small><h1>Achievements</h1>
+          @for (medal of medals; track medal.name; let i = $index) {
+            <article [class.earned]="campaign.earned().includes(i)">
+              <b>{{ campaign.earned().includes(i) ? '✦ Earned' : 'Locked' }} · {{ medal.xp }} XP</b>
+              <h2>{{ medal.name }}</h2><em>{{ medal.hint }}</em>
+            </article>
+          }
+        }
+      }
+    }
+  </main>
+  }
+</ion-content>

@@ -1,0 +1,17 @@
+.film {position:relative; height:42vh; overflow:hidden; display:grid; place-items:center}
+.film>* {position:absolute}
+.planet {width:180%; aspect-ratio:1; border-radius:50%; top:74%; background:linear-gradient(#a5b6c2,#3f5576 3%,#101a2c 14%); box-shadow:0 -5px 40px #859bbb77}
+.station {width:68%; overflow:visible; transform:rotate(-14deg)}
+.left,.right {transition:transform 6s ease-out}
+.breakup .left {transform:translate(-60px,-65px) rotate(14deg)}
+.breakup .right {transform:translate(60px,85px) rotate(-10deg)}
+.wave {width:18%; aspect-ratio:1; border-radius:50%; border:4px solid #e2d4bb; opacity:0}
+.astra {width:16%; transform:translateY(40vh)}
+.launch .astra {transform:translateY(-35vh); transition:transform 4s ease-in}
+@media(prefers-reduced-motion:no-preference){
+  .breakup .wave {animation:shock 3s}
+  .station {animation:drift 14s linear forwards}
+}
+@media(prefers-reduced-motion:reduce){.film * {transition:none}.launch .astra {transform:none}}
+@keyframes drift {to {transform:rotate(-6deg) scale(1.25)}}
+@keyframes shock {from {opacity:.8} to {transform:scale(7); opacity:0}}

@@ -1,0 +1,5 @@
+<app-action [mission]="mission()" [beat]="beat()" aria-hidden="true"/>
+<div class="panel" [class.reverse]="beat() === 1">
+  <app-actor [level]="level()" [mood]="direction[mission()][beat()]" [class.close]="beat() === 2" [name]="line()[0]" />
+  <p aria-live="polite"><b>{{ line()[0] }}</b>{{ line()[1] }}</p>
+</div>

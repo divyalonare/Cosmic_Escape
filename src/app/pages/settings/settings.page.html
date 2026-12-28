@@ -1,3 +1,20 @@
-<ion-content class="ion-padding">
-  <h1>Settings</h1>
+﻿<ion-content>
+  <app-sky />
+  <main>
+    <a routerLink="/home">‹ Main menu</a>
+    <h1>Settings</h1>
+    @let options = settings.value();
+    <h2>Flight controls</h2>
+    <ion-toggle [checked]="options.tilt" (ionChange)="settings.change({tilt:$event.detail.checked})">Tilt steering on Android</ion-toggle>
+    <label for="sensitivity">Tilt sensitivity <output>{{ options.sensitivity }}%</output></label>
+    <input id="sensitivity" type="range" min="50" max="200" step="10" [disabled]="!options.tilt"
+      [value]="options.sensitivity" (input)="settings.change({sensitivity: +$any($event.target).value})">
+    <p>Higher sensitivity needs less tilt. Touch and arrow keys always work.</p>
+    <h2>Feedback and display</h2>
+    @for (option of switches; track option[0]) {
+      <ion-toggle [checked]="options[option[0]]" (ionChange)="toggle(option[0], $event.detail.checked)">{{ option[1] }}</ion-toggle>
+    }
+    <button (click)="settings.change(defaults)">Restore defaults</button>
+    <p role="status">{{ settings.unavailable() ? 'Changes apply to this session only.' : 'Changes save automatically on this device.' }}</p>
+  </main>
 </ion-content>

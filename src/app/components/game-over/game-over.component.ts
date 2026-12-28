@@ -1,5 +1,7 @@
 ﻿import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { signal } from '@angular/core';
+import { Share } from '@capacitor/share';
 import { LEVELS } from '../../game/game-config';
 import type { FlightStats } from '../../game/engine/game-engine';
 
@@ -19,6 +21,8 @@ import type { FlightStats } from '../../game/engine/game-engine';
       </dl>
       @if (unsaved()) { <p>Records available this session only.</p> }
       <button (click)="replay.emit()">Play again</button>
+      <button class="share" (click)="share()">Share score</button>
+      <div role="status">{{ message() }}</div>
       <a routerLink="/home">Main menu</a>
     </section>`,
   styles: [`
@@ -32,6 +36,8 @@ import type { FlightStats } from '../../game/engine/game-engine';
     dd { font-variant-numeric:tabular-nums; text-align:right; }
     button { width:100%; padding:14px; background:#c9b188; color:#101116; border-radius:7px; font:600 17px Georgia,serif; }
     a { display:block; color:#e2d4bb; padding:16px; }
+    .share { margin:10px 0; color:#e2d4bb; background:#24394c; }
+    div { user-select:text; }
   `]
 })
 export class GameOverComponent {
@@ -42,4 +48,21 @@ export class GameOverComponent {
   readonly newBest = input.required<boolean>();
   readonly unsaved = input.required<boolean>();
   readonly replay = output<void>();
+  readonly message = signal('');
+
+  async share() {
+    const { score, level, crystals } = this.stats();
+    const text = `Cosmic Escape · ${score} points · Level ${level} · ${this.time()} · ${crystals} crystals`;
+    this.message.set('');
+    try {
+      if ((await Share.canShare()).value) {
+        await Share.share({ title: 'Cosmic Escape', text, dialogTitle: 'Share score' });
+      } else {
+        await navigator.clipboard.writeText(text);
+        this.message.set('Score copied');
+      }
+    } catch (err) {
+      if (!(err instanceof Error && err.name === 'AbortError')) this.message.set(text);
+    }
+  }
 }

@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "start": "ng serve",
-    "build": "ng build"
+    "build": "ng build",
+    "test": "tsc --ignoreConfig --module node16 --target es2022 --skipLibCheck --rootDir src/app/game --outDir dist/tests src/app/game/engine/game-engine.ts && node --test tests/game.cjs"
   },
   "dependencies": {
     "@angular/common": "22.3.3",
@@ -14,18 +15,18 @@
     "@angular/platform-browser": "22.3.3",
     "@angular/router": "22.3.3",
     "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.0",
     "@capacitor/core": "9.2.0",
-    "@ionic/angular": "^9.0.0",
-    "ionicons": "^8.1.0",
-    "rxjs": "~7.8.0",
-    "tslib": "^2.3.0",
-    "@capacitor/motion": "^9.0.0",
     "@capacitor/haptics": "^9.0.0",
+    "@capacitor/motion": "^9.0.0",
     "@capacitor/preferences": "^9.0.0",
     "@capacitor/screen-orientation": "^9.0.0",
     "@capacitor/share": "^9.0.0",
-    "@capacitor/app": "^9.0.0",
-    "@capacitor/status-bar": "^9.0.0"
+    "@capacitor/status-bar": "^9.0.0",
+    "@ionic/angular": "^9.0.0",
+    "ionicons": "^8.1.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
   },
   "devDependencies": {
     "@angular/build": "22.3.1",

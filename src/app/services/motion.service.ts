@@ -17,7 +17,7 @@ export class MotionService {
   private readonly deadZone = 3;
   private readonly maxTilt = 25;
 
-  async startListening(onMove: (direction: number) => void): Promise<void> {
+  async startListening(onMove: (direction: number) => void, sensitivity = 100): Promise<void> {
     const session = ++this.session;
     const previous = this.listener;
     this.listener = undefined;
@@ -35,7 +35,7 @@ export class MotionService {
       }
       const tilt = gamma - this.neutral;
       const magnitude = Math.max(0, Math.abs(tilt) - this.deadZone);
-      const speed = Math.min(1, magnitude / (this.maxTilt - this.deadZone));
+      const speed = Math.min(1, magnitude * sensitivity / 100 / (this.maxTilt - this.deadZone));
       onMove(Math.sign(tilt) * speed);
     });
 

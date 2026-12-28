@@ -6,4 +6,4 @@
   longestSurvival: number;
 }
 
-export type FlightPhase = 'countdown' | 'playing' | 'finished';
+export type FlightPhase = 'countdown' | 'playing' | 'paused' | 'finished';

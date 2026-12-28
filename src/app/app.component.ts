@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { AudioService } from './services/audio.service';
+import { Component, HostListener, inject } from '@angular/core';
 import { IonApp, IonRouterOutlet } from '@ionic/angular';
 
 @Component({
@@ -6,4 +7,9 @@ import { IonApp, IonRouterOutlet } from '@ionic/angular';
   imports: [IonApp, IonRouterOutlet],
   template: '<ion-app><ion-router-outlet /></ion-app>'
 })
-export class AppComponent {}
+export class AppComponent {
+  private audio = inject(AudioService);
+  @HostListener('document:click')
+  @HostListener('document:keydown')
+  unlockAudio() { this.audio.unlock(); }
+}

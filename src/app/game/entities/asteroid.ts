@@ -1,6 +1,8 @@
 ﻿import { GAME_CONFIG } from '../game-config';
 
 export class Asteroid {
+  kind: 'rock' | 'satellite' | 'wreck' | 'node' = 'rock';
+  drift = 0;
   y: number;
   rotation = Math.random() * Math.PI * 2;
 
@@ -12,8 +14,8 @@ export class Asteroid {
   });
 
   constructor(
-    readonly x: number,
-    readonly radius: number,
+    public x: number,
+    public radius: number,
     readonly speed: number,
     readonly rotationSpeed: number
   ) {
@@ -21,6 +23,7 @@ export class Asteroid {
   }
 
   update(seconds: number): void {
+    this.x += this.drift * seconds;
     this.y += this.speed * seconds;
     this.rotation += this.rotationSpeed * seconds;
   }

@@ -9,7 +9,7 @@ canvas {
   width: min(100%, 56.25dvh);
   height: auto;
 }
-a {
+a, .pause {
   position: absolute;
   left: 12px;
   top: calc(8px + env(safe-area-inset-top));
@@ -22,6 +22,7 @@ a {
   font: 26px Georgia, serif;
 }
 span { font: 15px system-ui; }
+.pause { background:#080d0ebb; border-radius:8px; min-height:44px; font:15px system-ui; }
 section {
   position: absolute;
   inset: 0;
@@ -36,6 +37,7 @@ section { pointer-events:none; padding:24px; }
 h1 { font:36px Georgia, serif; margin:0; }
 strong { font:64px Georgia, serif; color:#e2bd78; }
 p { max-width:26ch; color:#e2d4bb; line-height:1.5; margin:0 auto; }
+@media(max-width:350px) { .pause { left:3px; padding-inline:7px; } }
 .controls { position:absolute; inset:0; touch-action:none; user-select:none; }
 small { position:absolute; bottom:calc(6px + env(safe-area-inset-bottom)); width:100%; text-align:center; color:#c2c7ce; }
 .vibration-error {
@@ -49,3 +51,5 @@ small { position:absolute; bottom:calc(6px + env(safe-area-inset-bottom)); width
   font-size: 13px;
   overflow-wrap: anywhere;
 }
+.scan {position:absolute;right:12px;bottom:calc(34px + env(safe-area-inset-bottom));padding:13px;background:#183c50;color:#aff;border:1px solid;border-radius:22px;touch-action:manipulation}
+.scan:disabled {color:#e2d4bb;opacity:.92}

@@ -1,0 +1,13 @@
+.result {
+  pointer-events:auto; overflow:auto; align-content:safe center; gap:14px;
+  background:#080d0ee8; color:#e2d4bb;
+}
+.result a,.result button {position:static; display:block; padding:12px; font:17px Georgia; border-radius:8px; color:inherit; background:#24394c}
+.result a {background:#c9b188; color:#101116}
+@media(prefers-reduced-motion:no-preference){.result h1 {animation:reveal 1s}}
+@keyframes reveal {from {opacity:0; transform:scale(.8)}}
+
+.transmission {position:absolute;inset:0;display:grid;grid-template-rows:1fr auto;background:#0f1931;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.transmission button {background:#0f1931;color:#e2d4bb;padding:20px}
+.transmission button:after {content:'';position:absolute;inset:0}
+

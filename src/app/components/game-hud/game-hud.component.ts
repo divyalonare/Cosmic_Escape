@@ -9,7 +9,7 @@ import type { FlightStats } from '../../game/engine/game-engine';
     <aside>
       <strong>{{ stats().score.toString().padStart(6, '0') }}</strong>
       {{ time() }} <b>◇ {{ stats().crystals }}</b>
-      <small>Level {{ stats().level }}</small>
+      <small>{{ stats().objective || ('Level ' + stats().level) }}</small>
     </aside>
     <ul aria-label="Active powers">
       @for (effect of stats().active; track effect.kind) {
@@ -21,7 +21,7 @@ import type { FlightStats } from '../../game/engine/game-engine';
         </li>
       }
     </ul>
-    @if (stats().level > 1 && stats().seconds < (stats().level - 1) * levelSeconds + 3) {
+    @if (!stats().objective && stats().level > 1 && stats().seconds < (stats().level - 1) * levelSeconds + 3) {
       <p role="status">{{ levels[stats().level - 1].name }}</p>
     }
     <div role="status">

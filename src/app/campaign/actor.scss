@@ -1,0 +1,25 @@
+:host {display:block}
+svg {display:block;width:100%;overflow:visible}
+.head {transform-origin:50px 70px}
+.arm {transform-origin:12px 110px;rotate:19deg}
+.command .arm {rotate:-12deg}
+.concern .head {rotate:-6deg}
+.shock .head {rotate:6deg}
+.shock .arm {rotate:34deg}
+.focus .arm {rotate:8deg}
+.eyes {transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+  .eyes {animation:blink 3.6s infinite}
+  .head {animation:nod 3s ease-in-out infinite}
+  .command .arm {animation:point 3s ease-out}
+  .shock .head {animation:recoil .65s ease-out}
+  .concern .arm {animation:raise 4s ease-in-out}
+  .mouth {transition:stroke-width 55ms}
+}
+@keyframes blink {46%,50%{transform:scaleY(1)}48%{transform:scaleY(.08)}}
+@keyframes nod {40%{transform:rotate(4deg) translateY(2px)}75%{transform:rotate(-2deg)}}
+@keyframes point {from{transform:rotate(34deg)}35%{transform:rotate(-6deg)}}
+@keyframes recoil {40%{transform:translate(-3px,-3px) rotate(-9deg)}}
+@keyframes raise {35%,60%{transform:rotate(-24deg)}}
+@media(prefers-reduced-motion:no-preference){:host(.close) svg {animation:zoom 4s ease-out both;transform-origin:50% 34%}}
+@keyframes zoom {to{transform:scale(1.2)}}

@@ -1,6 +1,6 @@
 ﻿<ion-content [scrollY]="false">
   <div class="game-container">
-    <app-sky [level]="phase() === 'countdown' ? 1 : stats().level" />
+    <app-sky [level]="stats().level" />
     <canvas #gameCanvas width="720" height="1280" aria-label="Spaceship flight area"
       [style.visibility]="phase() === 'countdown' ? 'hidden' : 'visible'"></canvas>
     @switch (phase()) {
@@ -8,7 +8,7 @@
         <section role="status">
           <h1>Get ready</h1>
           <strong>{{ countdown() }}</strong>
-          <p>{{ android ? 'Hold your phone steady in portrait to calibrate.' : 'Use the arrow keys or hold either side to steer.' }}</p>
+          <p>{{ android && settings.value().tilt ? 'Hold your phone steady in portrait to calibrate.' : 'Use the arrow keys or hold either side to steer.' }}</p>
         </section>
       }
       @case ('playing') {
@@ -16,14 +16,48 @@
           (lostpointercapture)="release()" (pointerup)="release()" (pointercancel)="release()">
           @if (touchOnly()) { <small>Hold left or right to steer</small> }
         </div>
+        @if (stats().scanner) {
+          <button class="scan" [disabled]="(mission?.cooldown ?? 0) > 0" (click)="scan()">{{ stats().scanner }}</button>
+        }
         <app-game-hud [lives]="lives()" [stats]="stats()" [time]="time()" />
       }
+      @case ('paused') {
+        <app-pause-menu (resume)="resumeFlight()" (restart)="startFlight()" />
+      }
       @case ('finished') {
+        @if (mission; as flight) {
+          @if (flight.won && missionId >= 4 && closing() < transmission.length) {
+            <div class="transmission">
+              @for (line of [transmission[closing()]]; track line[1]) {
+                <app-stage [level]="0" [mission]="missionId - 1" [beat]="closing()" [line]="line" />
+              }
+              <button (click)="closing.set(closing()+1)">{{ closing() === 2 ? 'Mission results' : 'Tap to continue' }}</button>
+            </div>
+          } @else {
+          <section class="result">
+            <b>{{ flight.spec.name }} · {{ campaign.xp() }} XP</b>
+            <h1>{{ flight.won ? (flight.finale ? 'Chapter complete' : 'Mission complete') : 'Mission failed' }}</h1>
+            <p>{{ flight.won ? flight.spec.ending : flight.fuel <= 0 ? 'Fuel depleted. Catch the gold cells before the tank runs dry.' : flight.spec.goal }}</p>
+            @if (flight.id === 5 && flight.fragments) {
+              <details><summary>Recovered files · {{ flight.fragments }}/5</summary>
+                @for (file of archives.slice(0,flight.fragments); track file) { <p>{{ file }}</p> }
+              </details>
+            }
+            @for (award of awards(); track award) { <b>✦ {{ award }}</b> }
+            @if (campaign.unavailable()) { <p>Progress may only last this session.</p> }
+            <a routerLink="/campaign">Mission map</a>
+            <button (click)="startFlight()">Retry mission</button>
+          </section>
+          }
+        } @else {
         <app-game-over [stats]="stats()" [time]="time()" [newBest]="newBest()"
           [best]="storage.records().highScore" [unsaved]="storage.unavailable()" (replay)="startFlight()" />
+        }
       }
     }
-    @if (phase() !== 'finished') {
+    @if (phase() === 'playing') {
+      <button class="pause" (click)="pause()">Ⅱ &nbsp; Pause</button>
+    } @else if (phase() === 'countdown') {
       <a routerLink="/home" aria-label="Return to home">‹ <span>Home</span></a>
     }
     @if (android && haptics.error()) {

@@ -1,1 +1,10 @@
-
+﻿main { position:relative; min-height:100%; background:#080d0edb; padding:calc(28px + env(safe-area-inset-top)) max(7%, (100% - 460px)/2) calc(28px + env(safe-area-inset-bottom)); }
+a,button { color:#e2d4bb; font:16px system-ui; }
+h1,h2 { font-family:Georgia,serif; }
+h1 { font-size:36px; }
+h2 { margin:26px 0 6px; color:#c9b188; font-size:20px; }
+ion-toggle,label { display:flex; justify-content:space-between; padding:14px 0; color:#e0e5ea; }
+ion-toggle { width:100%; border-bottom:1px solid #47525f88; --track-background:#47525f; --track-background-checked:#c9b188; }
+input { width:100%; accent-color:#c9b188; }
+p { color:#bbc7d6; font-size:14px; line-height:1.5; }
+button { margin-top:20px; padding:12px 20px; background:#24394c; border-radius:7px; }
