@@ -1,4 +1,6 @@
-﻿.settings { position:absolute; right:6px; top:env(safe-area-inset-top); font-size:15px; }
+﻿.launch .assault {width:min(66vw,260px);border:1px solid #85bbcb;border-radius:7px;background:#101c2dcc;margin-top:6px;padding:11px 0}
+@media(max-height:520px){.launch .assault{width:23vw;margin:0}.launch ion-button{width:25vw}.launch a{padding:8px}}
+.settings { position:absolute; right:6px; top:env(safe-area-inset-top); font-size:15px; }
 main {
   position: relative;
   height: 100%;

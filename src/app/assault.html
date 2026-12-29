@@ -1,0 +1,40 @@
+﻿<ion-content [scrollY]="false">
+<main>
+<header>
+  <a routerLink="/home">‹ Menu</a>
+  <strong>Alien Assault</strong>
+  <button (click)="fullscreen()">{{ error() || (full() ? 'Exit full' : 'Fullscreen') }}</button>
+</header>
+<div class="deck">
+  <aside>
+    <label>ASTRA · HULL</label>
+    <b>{{ game.hp }}%</b>
+    <progress max="100" [value]="game.hp"></progress>
+    <label>WAVE {{ game.wave+1 }}</label>
+    <b>{{ patterns[game.pattern] }}</b>
+    <span>{{ game.aliens.length }} hostiles</span>
+  </aside>
+  <section>
+    <canvas #field width="960" height="1520" aria-label="Alien Assault battlefield"
+      (pointerdown)="steer($event)" (pointermove)="steer($event)"
+      (pointerup)="release($event)" (pointercancel)="release($event)" (lostpointercapture)="release($event)"></canvas>
+    @if(state() !== 'running'){
+      <article>
+        <label>VEYR INCURSION</label>
+        <h1>{{ state()==='ready' ? 'Alien Assault' : state()==='over' ? 'Ship lost' : 'Paused' }}</h1>
+        <p>{{ state()==='over' ? game.kills+' destroyed · '+game.score+' points' : 'Line up beneath the aliens. Your cannons fire automatically. Dodge red shots and diving fighters.' }}</p>
+        <button (click)="start()">{{ state()==='ready' ? 'Launch Astra' : state()==='over' ? 'Try again' : 'Resume' }}</button>
+      </article>
+    }
+  </section>
+  <aside>
+    <label>SCORE</label><b>{{ game.score }}</b><span>{{ game.kills }} destroyed</span>
+    <label>WEAPON</label><b>Pulse laser</b><span>Automatic</span>
+  </aside>
+</div>
+<footer>
+  <span>WASD / Arrows · Drag to steer</span>
+  @if(state()==='running'){<button (click)="pause()">Ⅱ Pause</button>}
+</footer>
+</main>
+</ion-content>

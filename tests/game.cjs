@@ -257,3 +257,31 @@ test('final phase rejects wing hits and enemy shots damage hull',()=>{
   m.update(.01,151,p,0);
   assert.ok(m.done && !m.won);
 });
+
+const {Assault} = require('../dist/tests/assault');
+test('assault moves diagonally at constant speed and stays on the field',()=>{
+  const g=new Assault();
+  g.keys.add('KeyW');g.keys.add('ArrowLeft');g.update(.01);
+  assert.ok(Math.abs(Math.hypot(240-g.player.x,624-g.player.y)-3.8)<.001);
+  g.clearInput();g.target={x:-100,y:-100};
+  for(let i=0;i<400;i++)g.update(.01);
+  assert.deepEqual(g.player,{x:22,y:48});
+});
+test('assault cycles formations, fires, dives and limits damage during protection',()=>{
+  const g=new Assault();
+  g.player.x=22;
+  for(const count of [7,10,15]){
+    assert.equal(g.aliens.length,count);
+    for(let i=0;i<440;i++)g.update(.01);
+    assert.ok(g.aliens.some(a=>a.dive>0));
+    assert.ok(g.bolts.length && g.shots.length);
+    g.aliens=g.aliens.slice(0,1);
+    const a=g.aliens[0];a.dive=0;a.hp=1;g.update(.01);
+    g.bolts.push({x:a.x,y:a.y+7,vx:0,vy:-710});
+    g.update(.01);assert.equal(g.aliens.length,0);
+    for(let i=0;i<135;i++)g.update(.01);
+    g.hp=100;
+  }
+  g.grace=0;g.shots=[0,1].map(()=>({...g.player,vx:0,vy:0}));
+  g.update(.01);assert.equal(g.hp,80);
+});

@@ -26,7 +26,7 @@ export class AudioService {
       if (!(event instanceof NavigationEnd)) return;
       const page = event.urlAfterRedirects.split(/[/?#]/)[1];
       this.selected = page === 'campaign' ? 'campaign'
-        : page === 'game' || page === 'flight' ? undefined : 'menu';
+        : page === 'game' || page === 'flight' || page === 'assault' ? undefined : 'menu';
       this.refresh();
     });
     void this.settings.ready.then(() => { this.loaded = true; this.refresh(); });

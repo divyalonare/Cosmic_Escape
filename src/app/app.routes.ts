@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 import { missions } from './game/chapters';
 import { unlocked } from './campaign/campaign.service';
 export const routes: Routes = [
+  { path: 'assault', loadComponent: () => import('./assault').then(m => m.AssaultPage) },
   { path: '', redirectTo: 'home', pathMatch: 'full' },
   { path: 'home', loadComponent: () => import('./pages/home/home.page').then(m => m.HomePage) },
   { path: 'campaign', loadComponent: () => import('./campaign/campaign.page').then(m => m.CampaignPage) },
