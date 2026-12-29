@@ -20,12 +20,57 @@ export function paint(c:CanvasRenderingContext2D,g:Assault,animate:boolean){
    const z=1+i%3;
    disc(i*181%479,(i*i*23+t*z*21)%760,z*.4,'#e1effa72');
  }
- c.save();c.translate(460,410+Math.sin(t*.16)*22);
+ c.save();c.translate(g.lunar?310:460,410+Math.sin(t*.16)*22);
  const planet=c.createRadialGradient(-45,-30,15,0,0,142);
- planet.addColorStop(0,'#0a1021');planet.addColorStop(.95,'#182840');planet.addColorStop(1,'#8299ac');
- c.globalAlpha=.56;c.fillStyle=planet;c.beginPath();c.arc(0,0,142,0,7);c.fill();c.restore();
+ planet.addColorStop(0,g.lunar?'#becbda':'#0a1021');planet.addColorStop(.95,'#182840');planet.addColorStop(1,'#8299ac');
+ c.globalAlpha=.56;c.fillStyle=planet;c.beginPath();c.arc(0,0,142,0,7);c.fill();
+ if(g.lunar){for(const [x,y,r] of [[-58,-36,25],[50,27,36],[-26,74,13],[18,-90,16]])disc(x,y,r,"#26385299");}
+ c.restore();
+ if(g.rescue){
+   c.save(); c.translate(240,700);
+   c.fillStyle='#698eac'; c.fill(new Path2D('M-44 20L-32 -12L-10 -18L0 -35L10 -18L32 -12L44 20L0 10Z'));
+   c.fillStyle='#c1eced';c.fillRect(-23,-5,46,6);c.fillRect(-36,25,72*g.transport/100,4);c.restore();
+ }
+ for(const r of g.rocks){
+   c.save();c.translate(r.x,r.y);c.rotate(t+r.x);
+   const rock=new Path2D('M-24 -10L-12 -23L11 -25L24 -9L19 13L5 25L-13 20L-25 5Z');
+   c.fillStyle='#806e60';c.fill(rock);c.strokeStyle='#d9c5a6';c.stroke(rock);
+   disc(-6,-9,7,'#554941');disc(8,7,5,'#544740');
+   if(r.hp===1){c.strokeStyle='#ffc883';c.lineWidth=2;c.stroke(new Path2D('M-12 -23L2 -3L-6 6L5 25M2 -3L24 -9'));}
+   c.restore();
+ }
+ for(const d of g.drops){
+   const color={file:'#75e4f2',pod:'#89ceff',gun:'#f7ca72',shield:'#9dfade',crystal:'#ffe787',beacon:'#d6b2ff'}[d.kind];
+   disc(d.x,d.y,19,color);disc(d.x,d.y,16,'#13233a');
+   c.fillStyle=color;c.font='bold 22px system-ui';c.textAlign='center';
+   c.fillText({file:'▤',pod:'+',gun:'Ⅱ',shield:'S',crystal:'◆',beacon:'◎'}[d.kind],d.x,d.y+7);
+ }
  for(const a of g.aliens){
    c.save();c.translate(a.x,a.y);
+   if(g.boss){
+     c.scale(g.id===3?1.2:1,1);
+     for(const side of [-1,1]){
+       c.save();c.scale(side,1);
+       c.rotate(Math.sin(t*3)*.09);
+       const wing=new Path2D('M8 -19L58 -39L71 -16L54 42L40 12L7 25Z');
+       c.fillStyle=g.id===7?'#62758b':g.id===3?'#8074a1':'#b67451';c.fill(wing);
+       c.strokeStyle='#e2d4bb';c.stroke(wing);
+       c.fillStyle='#203048';c.fill(new Path2D('M29 -4L56 -25L50 12Z'));
+       disc(48,-4,6,'#f7b48c');c.restore();
+     }
+     disc(0,0,36,'#131a30');disc(0,0,29,a.flash?'#fff':'#c06055');
+     disc(0,0,20,'#30243a');disc(0,0,10+3*Math.sin(t*4),'#ffc38a');
+     if(g.sealed){
+       disc(0,0,66,'#84cee444');c.strokeStyle='#9cdeed';c.lineWidth=3;c.stroke();
+     }
+     c.fillStyle='#100f24';c.fillRect(-66,-54,132,7);
+     c.fillStyle='#ffaf8e';c.fillRect(-66,-54,132*a.hp/a.max,7);
+     c.restore();continue;
+   }
+   if(g.jammer){
+     c.strokeStyle='#ffe787'; c.lineWidth=2;
+     c.stroke(new Path2D('M-26 -16V18M26 -16V18M-26 0H26'));
+   }
    c.rotate(a.dive>0?.14:Math.sin(t*3+a.index)*.08);
    c.strokeStyle='#090f1f';c.lineWidth=2;
    c.fillStyle=a.flash&&animate?'#fff4dd':colors[g.pattern];
@@ -50,8 +95,11 @@ export function paint(c:CanvasRenderingContext2D,g:Assault,animate:boolean){
  }
  c.globalAlpha=1;
  c.save();c.translate(g.player.x,g.player.y);c.rotate(animate?g.bank:0);
- if(g.grace){c.strokeStyle='#9cdeed';c.beginPath();c.arc(0,0,30,0,7);c.stroke();}
+ if(g.grace||g.shield){c.strokeStyle='#9cdeed';c.beginPath();c.arc(0,0,30,0,7);c.stroke();}
  c.fillStyle='#8dd7ef';c.beginPath();c.moveTo(-5,16);c.lineTo(0,39+4*Math.sin(t*30));c.lineTo(5,16);c.fill();
  drawShip(c,0,0,1.1);c.restore();
- if(!g.aliens.length){c.textAlign='center';c.font='24px Georgia';c.fillStyle='#f3dbac';c.fillText('Formation cleared',240,365);}
+ if(g.id){
+   c.fillStyle='#081220dd';c.fillRect(60,0,360,36);
+   c.textAlign='center';c.font='bold 17px system-ui';c.fillStyle='#e2d4bb';c.fillText(g.objective,240,24);
+ } else if(!g.aliens.length){c.textAlign='center';c.font='24px Georgia';c.fillStyle='#f3dbac';c.fillText('Formation cleared',240,365);}
 }

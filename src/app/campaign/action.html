@@ -13,6 +13,9 @@
   <g stroke="#101116" stroke-width="3">
     @switch (mission()) {
       @case (0) {
+        @for (x of [23,69,118]; track x) {
+          <g [attr.transform]="'translate('+x+' 22)'"><path fill="#dc9464" d="M-15 -8L0 -2L15 -8L9 6L0 14L-9 6Z"/><circle r="4" fill="#f7b583"/></g>
+        }
         <g class="fracture" fill="#869aac"><path d="M50 58H170V72H50Z M55 31H115V99H55Z"/>
           <path d="M55 53H115M55 76H115M85 31V99"/></g>
         <path class="shard" fill="#587099" d="M168 36L209 13L227 51L182 78Z"/>
@@ -63,4 +66,4 @@
       <path fill="#24394c" d="M254 82L280 74L259 90Z"/></g>
   </g>
 </svg>
-<strong>{{ [['KRAK!', 'BOOM!', 'WHOOSH!'], ['SOS!', 'PING!', 'CLICK!'], ['BZZT!', 'HUMMM', 'ECHO…'], ['LUNA', 'ALERT!', 'L-7'], ['STATIC', 'PING!', 'ECLIPSE'], ['LOCK!', 'ZAP!', 'EMP!'], ['AEGIS', 'ALERT!', 'CORE']][mission()][beat()] }}</strong>
+<strong>{{ [['KRAK!', 'BOOM!', 'WHOOSH!'], ['SOS!', 'PING!', 'CLICK!'], ['BZZT!', 'HUMMM', 'ECHO…'], ['LUNA', 'ALERT!', 'L-7'], ['STATIC', 'PING!', 'FILES'], ['LOCK!', 'ZAP!', 'EMP!'], ['AEGIS', 'ALERT!', 'CORE']][mission()][beat()] }}</strong>

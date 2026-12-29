@@ -6,7 +6,7 @@ import { Mission, missions } from '../game/mission';
 import { canFly, readProgress } from '../game/chapters';
 
 export const medals = [
-  { name: 'First Flight', hint: 'Escape the station', xp: 50 },
+  { name: 'First Contact', hint: 'Defeat the Veyr commander', xp: 50 },
   { name: 'Safe Passage', hint: 'Recover three rescue pods', xp: 100 },
   { name: 'No One Left', hint: 'Rescue the first three pods without missing one', xp: 150 },
   { name: 'Untouchable', hint: 'Win any mission without taking damage', xp: 100 },
@@ -60,10 +60,10 @@ export class CampaignService {
 
   dismissIntro() { this.introSeen.set(true); this.save(); }
 
-  award(mission: Mission): string[] {
+  award(mission: Pick<Mission,'id'|'won'|'damaged'|'missed'> & {combat?:{kills:number}}): string[] {
     if (!mission.won || !canFly(mission.id, this.completed())) return [];
     this.kills += mission.combat?.kills ?? 0;
-    const qualifies = [mission.id===1, mission.id===2, mission.id===2 && !mission.missed, !mission.damaged, mission.id===3, mission.id===4, mission.id===5, mission.id===6, mission.id===7, !!mission.combat && !mission.damaged, this.kills >= 20];
+    const qualifies = [mission.id===1, mission.id===2, mission.id===2 && !mission.missed, !mission.damaged, mission.id===3, mission.id===4, mission.id===5, mission.id===6, mission.id===7, (mission.id===6 || mission.id===7) && !mission.damaged, this.kills >= 20];
     const fresh = medals.flatMap((_,i) => qualifies[i] && !this.earned().includes(i) ? [i] : []);
     this.completed.update(old => Math.max(old, mission.id));
     this.earned.update(old => [...old, ...fresh]);

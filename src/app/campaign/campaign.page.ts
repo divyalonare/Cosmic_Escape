@@ -16,42 +16,41 @@ const dialogue = [
   [
     ['Elias Ward', 'Arden, our launch clamps are jammed. You’re the only pilot clear of the station.'],
     ['Nova Arden', 'I can see the outer ring coming apart. Where do I go?'],
-    ['ORBIT', 'Follow the gaps. Twenty seconds to clear the debris field.']
+    ['ORBIT', 'Seven rocks just changed course. Veyr fighters are hiding in the debris.'],
+    ['Elias Ward', 'Astra, weapons free! Clear a path for the evacuation ships.'],
+    ['Lyra Chen', 'Fly below your targets. The cannons fire automatically. Catch the gold twin shot and blue shield.']
   ],
   [
     ['Lyra Chen', 'Nova, the convoy broke formation. I’ve wired your cargo bay to catch escape pods.'],
     ['Nova Arden', 'Blue lights. I see them. Leave the channel open so they can hear me.'],
-    ['Lyra Chen', 'Fly straight through the blue pods. We need three before the convoy jumps.']
+    ['Lyra Chen', 'Fly straight through the blue pods. We need three before the convoy jumps.'],
+    ['ORBIT', 'Intercept the red shots before they hit our transport. Four missiles ready.']
   ],
   [
     ['ORBIT', 'The recorder is picking up your call sign. The transmission is still encrypted.'],
     ['Lyra Chen', 'Four gold crystals will power the decoder. Then catch the violet beacon.'],
-    ['Nova Arden', 'Nobody outside this crew knows my call sign. Who sent that message?']
+    ['Nova Arden', 'Nobody outside this crew knows my call sign. Who sent that message?'],
+    ['ORBIT', 'The Veyr hid the crystals inside four jammers. Their Hive Sentinel guards the beacon.']
   ],
   [
-    ['ORBIT', 'Entering lunar orbit. Four hundred kilometres to LUNAR-7.'],
-    ['Nova Arden', 'Those are Federation ships. What happened here?'],
-    ['Lyra Chen', 'Thirty-seven wrecks. And we just lost pressure in a fuel line.'],
-    ['Nova Arden', 'Can we make it to the surface?'],
-    ['ORBIT', 'Negative. Emergency fuel cells detected in the debris.'],
-    ['Nova Arden', 'Mark them in gold. Lyra, seal that line.']
+    ["ORBIT","Lunar Seven is transmitting tomorrow’s warning. The voice print matches yours."],
+    ["Nova Arden","I never sent that message. Get me close enough to trace it."],
+    ["Lyra Chen","Blast through eight rocks, then clear the fighters. I’ll find the transmitter."]
   ],
   [
-    ['Dr. Mira Vale', 'This is Mira Vale, LUNAR-7. Keep the station dark. The archive is still outside.'],
-    ['Lyra Chen', 'Vale disappeared twelve years ago. Nova, I can trace her files with a five-second scan.'],
-    ['Nova Arden', 'I’ll catch the cyan files. Tell me those red nodes are dead.'],
-    ['ORBIT', 'Negative. Avoid electrical nodes. Tap Scan or press S. Recharge takes twelve seconds.']
+    ["Lyra Chen","Someone buried the flight logs inside five relay drones."],
+    ["Nova Arden","That’s my old squadron code. Who gave them access?"],
+    ["ORBIT","Destroy the relays. Recover all five cyan files and eliminate the guards."]
   ],
   [
-    ['ORBIT', 'The archive woke the perimeter drones. Fifteen hostiles on approach.'],
-    ['Lyra Chen', 'Pulse lasers online. Line up beneath each drone. Watch for the red shots.'],
-    ['Nova Arden', 'I’ll use the EMP to freeze them and clear incoming fire.']
+    ["ORBIT","The logs confirm it. Helios sends signals one day into the past."],
+    ["Nova Arden","Then I still have time to warn the fleet. How many drones are between us and the tower?"],
+    ["Lyra Chen","Fifteen. Use the pulse to clear incoming fire. Give it time to recharge."]
   ],
   [
-    ['AEGIS-09', 'Subject Arden. You were never authorised to leave.'],
-    ['Nova Arden', 'What did they do to me down there?'],
-    ['AEGIS-09', 'You are the reason they found us.'],
-    ['Lyra Chen', 'Stay under the hull, dodge the red sweep, then aim for the core. EMP buys four seconds.']
+    ["Lyra Chen","The tower is feeding our coordinates to the invaders. Its guardian just woke up."],
+    ["ORBIT","Fire the pulse to drop the shield. Hit the core before it closes."],
+    ["Nova Arden","Once that tower goes dark, we follow the signal to Jupiter."]
   ]
 ];
 
@@ -74,9 +73,9 @@ export class CampaignPage {
   readonly scene = signal<'intro'|'map'|'brief'|'medals'>('map');
   readonly frame = signal(0);
   readonly titles = [
-    '2247. Every colony depends on one chain of power stations. Helios.',
-    'At 03:17, the stations beyond Jupiter go dark. Then the wave reaches Earth.',
-    'Astra, this is flight control. You are the last ship out.'
+    '2247. Nova Arden patrols the Helios energy network aboard the carrier EFS Horizon.',
+    '03:17. An asteroid shower splits open. Alien fighters tear through Horizon’s hangar.',
+    'Lieutenant Arden, launch Astra. Hold the corridor until the civilians are clear.'
   ];
   selected = 0;
   private timer?: number;
@@ -149,11 +148,10 @@ export class CampaignPage {
 
   private playLine(withEffect = true) {
     this.stopLine();
-    if (this.selected >= 3) return;
     const options = this.settings.value();
     const frame = this.frame();
     if (withEffect && options.effects && frame === 0) {
-      const cue = ['breakup', 'rescue', 'decoder'][this.selected];
+      const cue = ['breakup', 'rescue', 'decoder', 'breakup', 'decoder', 'rescue', 'breakup'][this.selected];
       this.effect = new Audio('assets/sounds/comic/' + cue + '.wav');
       this.effect.volume = .32;
       void this.effect.play().catch(error => console.warn('Comic effect unavailable', error));

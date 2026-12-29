@@ -6,7 +6,7 @@
       <header>
         <button (click)="map()">‹ Map</button>
         <small>{{ missions[selected].name }} · {{ frame()+1 }}/{{ script.length }}</small>
-        @if (selected < 3) { <button (click)="toggleVoice()" [attr.aria-pressed]="settings.value().voices">Voice {{ settings.value().voices ? 'on' : 'off' }}</button> }
+        <button (click)="toggleVoice()" [attr.aria-pressed]="settings.value().voices">Voice {{ settings.value().voices ? 'on' : 'off' }}</button>
       </header>
       @for (line of [script[frame()]]; track line[1]) {
         <app-stage [level]="level()" [mission]="selected" [beat]="frame() % 3" [line]="line" />

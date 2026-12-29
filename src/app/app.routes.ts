@@ -9,7 +9,7 @@ export const routes: Routes = [
   { path: 'campaign', loadComponent: () => import('./campaign/campaign.page').then(m => m.CampaignPage) },
   ...missions.map(({id}) => ({
     path: 'flight/' + id, data: {mission:id}, canActivate: [() => unlocked(id)],
-    loadComponent: () => import('./pages/game/game.page').then(m => m.GamePage)
+    loadComponent: () => import('./assault').then(m => m.AssaultPage)
   })),
   { path: 'game', loadComponent: () => import('./pages/game/game.page').then(m => m.GamePage) },
   { path: 'settings', loadComponent: () => import('./pages/settings/settings.page').then(m => m.SettingsPage) },

@@ -1,20 +1,26 @@
 const earth = [
-  { id: 1, name: 'First Flight', goal: 'Survive the breakup for 20 seconds.', limit: 20,
-    ending: 'You clear the blast. Three voices break through the static, all calling from the same convoy.' },
-  { id: 2, name: 'Broken Formation', goal: 'Catch three blue rescue pods in 32 seconds.', limit: 32,
-    ending: 'Three crews aboard. Their navigator hands you a recorder still tuned to a dead station.' },
-  { id: 3, name: 'Last Transmission', goal: 'Collect four crystals, then catch the violet beacon within 45 seconds.', limit: 45,
-    ending: 'The recorder clicks. “Nova, shut down Helios. They follow the light.” The timestamp is tomorrow. The signal came from the Moon.' }
+  {id:1,name:'First Contact',goal:'Shoot 10 rocks, defeat two Veyr formations and destroy their commander.',limit:20,
+   ending:'The last fighter breaks apart. Three blue lights blink beyond the wreck of Horizon. Survivors.'},
+  {id:2,name:'Broken Formation',goal:'Protect the transport, clear both patrols and catch three blue pods. Space launches a missile.',limit:32,
+   ending:'The convoy jumps to safety. A rescued pilot hands Nova a recorder. It’s transmitting her call sign.'},
+  {id:3,name:'Last Transmission',goal:'Break four jammers, collect four gold crystals, defeat the Hive Sentinel and recover the violet beacon.',limit:45,
+   ending:'“Nova, shut down Helios. They follow the light.” The signal came from the Moon. The timestamp is tomorrow.'}
 ];
 
 // IDs are permanent and follow story order. Draft missions have no flight configuration.
 export const chapters = [
   { title: 'Broken Sky', location: 'Earth orbit', missions: earth },
   { title: 'Echoes of the Moon', location: 'Lunar orbit', missions: [
-    { id: 4, name: 'Lunar Approach', limit: 60, goal: 'Survive 60s and catch 5 gold fuel cells. Keep fuel above zero.', ending: 'Astra has reached LUNAR-7. The warning repeats on every channel.' },
-    { id: 5, name: 'Silent Outpost', limit: 75, goal: 'Scan and catch five cyan archives in 75 seconds. Avoid live electrical nodes.', ending: 'The ECLIPSE archive lists Nova Arden as a test subject.' },
-    { id: 6, name: 'First Contact', limit: 90, goal: 'Destroy 15 drones in 90s. Lasers fire automatically. Tap EMP or press E.', ending: 'The drone network falls silent. AEGIS-09 awakens.' },
-    { id: 7, name: 'The Guardian', limit: 150, goal: 'Defeat AEGIS-09 in 150s. Dodge red beams and target the exposed core.', ending: 'Beyond Jupiter, hundreds of signals turn towards Earth.' }
+    { id: 4, name: 'Lunar Approach', limit: 60, goal: 'Break 8 asteroids and eliminate the Veyr patrol near LUNAR-7.', ending: 'The last fighter falls. Inside the abandoned station, a transmitter is replaying Nova’s voice.' },
+    { id: 5, name: 'Silent Outpost', limit: 75, goal: 'Break 5 relays, recover 5 cyan files and clear the guards.', ending: 'The files contain a flight log dated tomorrow. Nova hears herself give the order to shut down Helios.' },
+    { id: 6, name: 'Hostile Skies', limit: 90, goal: 'Destroy 15 drones. Press E or tap Pulse to clear enemy fire.', ending: 'The drones fall silent. AEGIS-09 rises from the dust and seals the lunar transmitter.' },
+    { id: 7, name: 'The Guardian', limit: 150, goal: 'Use Pulse (E) to open the shield for 5 seconds. Shoot the core of AEGIS-09.', ending: 'The tower goes dark. One last packet escapes to Jupiter. The Veyr fleet has Earth’s coordinates. Nova sets course to intercept.' }
+  ] },
+  { title:'The Jupiter Intercept', location:'Jupiter', missions:[
+    {id:8,name:'Intercept the Veyr fleet'}, {id:9,name:'Recover the Helios key'}
+  ] },
+  { title:'Last Light', location:'Earth · Finale', missions:[
+    {id:10,name:'Send the warning'}, {id:11,name:'Shut down Helios and save Earth'}
   ] }
 ];
 

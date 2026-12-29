@@ -1,5 +1,7 @@
 ﻿import {ChangeDetectorRef,Component, ElementRef, HostListener, ViewChild, inject, signal, OnDestroy} from '@angular/core';
-import {RouterLink} from '@angular/router';
+import {CampaignService} from './campaign/campaign.service';
+import {missions,chapterFinished} from './game/chapters';
+import {ActivatedRoute,RouterLink} from '@angular/router';
 import {IonContent} from '@ionic/angular';
 import {Assault,patterns} from './game/assault';
 import {paint} from './assault-art';
@@ -19,16 +21,27 @@ export class AssaultPage implements OnDestroy {
  private frame=0;
  private last=0;
  private drag?:number;
- game=new Assault();
+ readonly id=Number(inject(ActivatedRoute).snapshot.data['mission']??0);
+ readonly chapterEnd=chapterFinished(this.id);
+ readonly spec=missions[this.id-1];
+ readonly campaign=inject(CampaignService);
+ awards:string[]=[];
+ game=new Assault(this.id);
+ get title(){return this.spec?.name ?? 'Endless';}
+ get briefing(){return this.spec?.goal ?? 'Operation Last Stand. Earth’s evacuation fleet needs time. Hold the perimeter against wave after wave of Veyr fighters.';}
+ missile(){
+   if(this.state()==='running'){this.game.missile();this.change.markForCheck();}
+ }
  patterns=patterns;
- state=signal<'ready'|'running'|'paused'|'over'>('ready');
+ state=signal<'ready'|'running'|'paused'|'over'|'won'>('ready');
  full=signal(false);
  error=signal('');
  ionViewDidEnter(){
    this.active=true;
-   this.game=new Assault();
+   this.game=new Assault(this.id);
    this.state.set('ready');
    this.paint();
+   if(this.id)this.start();
  }
  ionViewWillLeave(){
    if(!this.active)return;
@@ -44,7 +57,7 @@ export class AssaultPage implements OnDestroy {
  start(){
    if(this.state()==='running')return;
    const resume=this.state()==='paused';
-   if(!resume)this.game=new Assault();
+   if(!resume)this.game=new Assault(this.id);
    this.state.set('running');
    this.audio.start(!resume);
    this.last=performance.now();
@@ -56,11 +69,16 @@ export class AssaultPage implements OnDestroy {
    let dt=Math.max(0,Math.min(.06,(now-this.last)/1000));
    this.last=now;
    while(dt>0){const step=Math.min(dt,1/90);g.update(step);dt-=step;}
-   if(hp!==g.hp||kills!==g.kills||wave!==g.wave)this.change.markForCheck();
+   if(this.id||hp!==g.hp||kills!==g.kills||wave!==g.wave)this.change.markForCheck();
    if(hp!==g.hp)this.audio.cue('damage');
    else if(kills!==g.kills)this.audio.cue('crystal');
    this.paint();
-   if(!g.hp){this.pause();this.state.set('over');this.audio.cue('end');return;}
+   if(g.won){
+     this.pause();
+     this.awards=this.campaign.award({id:this.id,damaged:g.damaged,missed:g.missed,won:true,combat:this.id===6?{kills:g.kills}:undefined});
+     this.state.set('won');this.audio.cue('record');return;
+   }
+   if(!g.hp||!g.transport){this.pause();this.state.set('over');this.audio.cue('end');return;}
    this.frame=requestAnimationFrame(this.tick);
  };
  @HostListener('window:blur')
@@ -87,6 +105,12 @@ export class AssaultPage implements OnDestroy {
    if(!this.active)return;
    if(e.type==='keyup'){this.game.keys.delete(e.code);return;}
    if(e.ctrlKey||e.metaKey||e.altKey)return;
+   if(this.game.pulseEnabled && e.code==='KeyE' && this.state()==='running'){
+     e.preventDefault();if(!e.repeat)this.game.pulse();return;
+   }
+   if(this.id===2&&e.code==='Space'&&this.state()==='running'){
+     e.preventDefault();if(!e.repeat)this.missile();return;
+   }
    if(e.code==='KeyF'&&!e.repeat)void this.fullscreen();
    if(e.code==='Escape'&&!e.repeat){
      if(this.state()==='paused')this.start();else this.pause();

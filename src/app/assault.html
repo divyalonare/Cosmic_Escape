@@ -1,8 +1,8 @@
 ﻿<ion-content [scrollY]="false">
 <main>
 <header>
-  <a routerLink="/home">‹ Menu</a>
-  <strong>Alien Assault</strong>
+  <a [routerLink]="id ? '/campaign' : '/home'">‹ {{id ? 'Map' : 'Menu'}}</a>
+  <strong>{{title}}</strong>
   <button (click)="fullscreen()">{{ error() || (full() ? 'Exit full' : 'Fullscreen') }}</button>
 </header>
 <div class="deck">
@@ -11,29 +11,40 @@
     <b>{{ game.hp }}%</b>
     <progress max="100" [value]="game.hp"></progress>
     <label>WAVE {{ game.wave+1 }}</label>
-    <b>{{ patterns[game.pattern] }}</b>
+    <b>{{ game.stage }}</b>
     <span>{{ game.aliens.length }} hostiles</span>
   </aside>
   <section>
-    <canvas #field width="960" height="1520" aria-label="Alien Assault battlefield"
+    <canvas #field width="960" height="1520" aria-label="Astra battlefield"
       (pointerdown)="steer($event)" (pointermove)="steer($event)"
       (pointerup)="release($event)" (pointercancel)="release($event)" (lostpointercapture)="release($event)"></canvas>
-    @if(state() !== 'running'){
+    @if(state()==='won'){
+      <article>
+        <label>{{chapterEnd?'CHAPTER COMPLETE':'MISSION COMPLETE'}}</label>
+        <h1>{{title}}</h1><p>{{spec.ending}}</p>
+        @for(award of awards;track award){<span>{{award}}</span>}
+        <a routerLink="/campaign">Mission map →</a>
+      </article>
+    } @else if(state() !== 'running'){
       <article>
         <label>VEYR INCURSION</label>
-        <h1>{{ state()==='ready' ? 'Alien Assault' : state()==='over' ? 'Ship lost' : 'Paused' }}</h1>
-        <p>{{ state()==='over' ? game.kills+' destroyed · '+game.score+' points' : 'Line up beneath the aliens. Your cannons fire automatically. Dodge red shots and diving fighters.' }}</p>
+        <h1>{{ state()==='ready' ? title : state()==='over' ? (game.transport?'Ship lost':'Convoy lost') : 'Paused' }}</h1>
+        <p>{{ state()==='over' ? game.kills+' destroyed · '+game.score+' points' : briefing }}</p>
         <button (click)="start()">{{ state()==='ready' ? 'Launch Astra' : state()==='over' ? 'Try again' : 'Resume' }}</button>
       </article>
     }
   </section>
   <aside>
     <label>SCORE</label><b>{{ game.score }}</b><span>{{ game.kills }} destroyed</span>
-    <label>WEAPON</label><b>Pulse laser</b><span>Automatic</span>
+    <label>WEAPON</label><b>{{game.twin ? 'Twin laser' : 'Pulse laser'}}</b><span>Automatic</span>
   </aside>
 </div>
 <footer>
-  <span>WASD / Arrows · Drag to steer</span>
+  @if(game.pulseEnabled && state()==='running'){
+    <button [disabled]="game.cooldown>0" (click)="game.pulse()">Pulse · {{game.cooldown ? game.cooldown.toFixed(1)+'s' : '[E]'}}</button>
+  } @else if(game.rescue && state()==='running'){
+    <button (click)="missile()">Missile · {{game.missiles}} [Space]</button>
+  } @else { <span>WASD / Arrows · Drag to steer</span> }
   @if(state()==='running'){<button (click)="pause()">Ⅱ Pause</button>}
 </footer>
 </main>

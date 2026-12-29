@@ -5,7 +5,7 @@ strong,b,h1{font:24px Georgia}
 .deck{justify-content:center;gap:4vw;min-height:0;padding:0}
 section{position:relative;height:min(100%,158.33vw);aspect-ratio:480/760;box-shadow:0 0 0 1px #53627b}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-article{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:6%;background:#080d1685}
+article{overflow:auto;position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:6%;background:#080d1685}
 article button{background:#c9b188;color:#101116;border-radius:6px}
 h1{font-size:clamp(24px,4vw,42px);margin:12px 0}
 p{max-width:30ch;margin:0 auto 22px;line-height:1.5}
@@ -22,5 +22,5 @@ span{color:#bbc6d4;font-size:14px}
  progress,aside:last-child :nth-child(n+4),aside:first-child span{display:none}
  section{height:min(calc(100% - 68px),158.33vw)}
 }
-@media(max-height:500px){main{grid-template-rows:40px 1fr 36px}article p,article label{display:none}}
+@media(max-height:500px){main{grid-template-rows:40px 1fr 36px}article label{display:none}}
 

@@ -7,7 +7,11 @@
       Test Vibration
     </ion-button>
     <div role="status">{{ haptics.error() || result() }}</div>
-    <h2>Steer the ship</h2>
+    <h2>Campaign and Endless</h2>
+    <p>Move with WASD, arrows or drag. Fly below targets to fire automatically. Dodge red bolts. Press F for fullscreen and Escape to pause.</p>
+    <p>In Broken Sky, catch twin cannons and shields. Shoot at incoming bolts to protect the convoy. Press Space or tap Missile during the rescue.</p>
+    <p>At the Moon, shoot relays and catch cyan files. In missions 6 and 7 press E or tap Pulse to clear hostile shots and open the guardian’s shield for five seconds. Recharge takes eight seconds.</p>
+    <h2>Classic controls</h2>
     <p>Hold your Android phone steady in portrait during the countdown. Tilt left or right to move. A larger tilt moves you faster.</p>
     <p>You can also hold either side of the screen or use the ← and → keys.</p>
     <p>Tap Pause or press Escape to stop. Resume starts a fresh countdown and recalibrates tilt. Restart and Main menu discard the unfinished flight.</p>
@@ -27,6 +31,6 @@
         </strong><br>{{ descriptions[kind] }}</span>
       </p>
     }
-    <ion-button expand="block" routerLink="/game">Play Game</ion-button>
+    <ion-button expand="block" routerLink="/game">Classic survival</ion-button>
   </main>
 </ion-content>

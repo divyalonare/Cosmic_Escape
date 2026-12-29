@@ -285,3 +285,67 @@ test('assault cycles formations, fires, dives and limits damage during protectio
   g.grace=0;g.shots=[0,1].map(()=>({...g.player,vx:0,vy:0}));
   g.update(.01);assert.equal(g.hp,80);
 });
+
+test('Broken Sky requires real kills, rescues and a beacon before victory',()=>{
+  for(const id of [1,2,3]){
+    const g=new Assault(id);
+    for(let i=0;i<24000&&!g.won;i++){
+      g.grace=1;
+      const item=g.drops.find(d=>d.kind!=='shield'&&d.kind!=='gun');
+      const foe=g.rocks[0]??g.aliens[0];
+      if(item)Object.assign(g.player,{x:item.x,y:item.y});
+      else if(foe)Object.assign(g.player,{x:foe.x,y:620});
+      g.update(.01);
+    }
+    assert.ok(g.won,'mission '+id);
+    assert.equal(g.kills,[0,14,17,15][id]);
+    assert.equal(g.cargo,[0,0,3,4][id]);
+  }
+});
+test('convoy can be lost and missiles have a finite supply',()=>{
+  const g=new Assault(2);
+  for(let i=0;i<6;i++)g.missile();
+  assert.equal(g.kills,4);
+  assert.equal(g.missiles,0);
+  g.shots=Array.from({length:10},()=>({x:240,y:700,vx:0,vy:0}));
+  g.update(.01);
+  assert.equal(g.transport,0);
+  assert.equal(g.won,false);
+});
+
+test('lunar missions require combat, lost files respawn and the guardian needs pulses',()=>{
+  for(const id of [4,5,6,7]){
+    const g=new Assault(id);
+    for(let i=0;i<30000&&!g.won;i++){
+      g.grace=1;
+      if(g.pulseEnabled)g.pulse();
+      const foe=g.rocks[0]??g.aliens[0];
+      if(foe)Object.assign(g.player,{x:foe.x,y:620});
+      if(id===5){
+        if(g.aliens.length)g.drops.length=0;
+        else if(g.drops.length)Object.assign(g.player,{x:g.drops[0].x,y:g.drops[0].y});
+      }
+      g.update(.01);
+    }
+    assert.ok(g.won,'mission '+id);
+    assert.equal(g.kills,[10,15,15,1][id-4]);
+    if(id===5)assert.equal(g.cargo,5);
+  }
+});
+test('guardian shield blocks lasers and pulse has a recharge interval',()=>{
+  const g=new Assault(7);
+  const boss=g.aliens[0];
+  for(let i=0;i<150;i++)g.update(.01);
+  function hit(){
+    g.bolts=[{x:boss.x,y:boss.y+7,vx:0,vy:-710}];
+    g.update(.01);
+  }
+  hit();assert.equal(boss.hp,boss.max);
+  g.shots=[{x:200,y:300,vx:0,vy:100}];
+  g.pulse();assert.equal(g.shots.length,0);
+  hit();assert.equal(boss.hp,boss.max-1);
+  for(let i=0;i<510;i++)g.update(.01);
+  g.pulse();assert.ok(g.sealed);
+  for(let i=0;i<300;i++)g.update(.01);
+  g.pulse();assert.ok(!g.sealed);
+});
