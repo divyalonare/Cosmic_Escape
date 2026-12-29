@@ -349,3 +349,36 @@ test('guardian shield blocks lasers and pulse has a recharge interval',()=>{
   for(let i=0;i<300;i++)g.update(.01);
   g.pulse();assert.ok(!g.sealed);
 });
+
+test('Jupiter and Earth finish the campaign in order',()=>{
+  for(const id of [8,9,10,11]){
+    assert.equal(canFly(id,id-2),false);
+    assert.equal(canFly(id,id-1),true);
+    const g=new Assault(id);
+    for(let i=0;i<30000&&!g.won;i++){
+      g.grace=1;
+      g.pulse();
+      const item=g.drops[0],foe=g.aliens[0];
+      if(item||foe)Object.assign(g.player,{x:item?.x??foe.x,y:item?.y??620});
+      g.update(.01);
+    }
+    assert.ok(g.won,'mission '+id);
+    assert.equal(g.kills,[25,4,17,5][id-8]);
+    if(id===9)assert.equal(g.cargo,3);
+    assert.equal(chapterFinished(id),id===9||id===11);
+  }
+  assert.equal(canFly(12,11),false);
+});
+test('the final core is shielded and the transmitter can be lost',()=>{
+  const g=new Assault(10);
+  g.shots=Array.from({length:10},()=>({x:240,y:700,vx:0,vy:0}));
+  g.update(.01);
+  assert.equal(g.transport,0);
+  assert.ok(!g.won);
+  const end=new Assault(11);
+  assert.equal(end.sealed,false);
+  end.wave=1;
+  assert.ok(end.sealed);
+  end.pulse();
+  assert.ok(!end.sealed);
+});

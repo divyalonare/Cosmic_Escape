@@ -13,21 +13,13 @@ export function paint(c:CanvasRenderingContext2D,g:Assault,animate:boolean){
  const disc=(x:number,y:number,r:number,color:string)=>{
    c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill();
  };
- const sky=c.createLinearGradient(0,0,340,760);
- sky.addColorStop(0,'#0a1225');sky.addColorStop(.55,'#203550');sky.addColorStop(1,'#090f1f');
- c.fillStyle=sky;c.fillRect(0,0,480,760);
- for(let i=1;i<210;i++){
-   const z=1+i%3;
-   disc(i*181%479,(i*i*23+t*z*21)%760,z*.4,'#e1effa72');
- }
- c.save();c.translate(g.lunar?310:460,410+Math.sin(t*.16)*22);
- const planet=c.createRadialGradient(-45,-30,15,0,0,142);
- planet.addColorStop(0,g.lunar?'#becbda':'#0a1021');planet.addColorStop(.95,'#182840');planet.addColorStop(1,'#8299ac');
- c.globalAlpha=.56;c.fillStyle=planet;c.beginPath();c.arc(0,0,142,0,7);c.fill();
- if(g.lunar){for(const [x,y,r] of [[-58,-36,25],[50,27,36],[-26,74,13],[18,-90,16]])disc(x,y,r,"#26385299");}
- c.restore();
- if(g.rescue){
+ c.clearRect(0,0,480,760);
+ if(g.defending){
    c.save(); c.translate(240,700);
+   if(g.id===10){
+     c.strokeStyle='#a4d7ec';c.lineWidth=2;
+     for(const r of [22,32,42]){c.beginPath();c.arc(0,0,r,0,7);c.stroke();}
+   }
    c.fillStyle='#698eac'; c.fill(new Path2D('M-44 20L-32 -12L-10 -18L0 -35L10 -18L32 -12L44 20L0 10Z'));
    c.fillStyle='#c1eced';c.fillRect(-23,-5,46,6);c.fillRect(-36,25,72*g.transport/100,4);c.restore();
  }
@@ -48,7 +40,14 @@ export function paint(c:CanvasRenderingContext2D,g:Assault,animate:boolean){
  for(const a of g.aliens){
    c.save();c.translate(a.x,a.y);
    if(g.boss){
-     c.scale(g.id===3?1.2:1,1);
+     if(g.id===11){
+       c.rotate(t*.25);
+       for(let j=0;j<8;j++){
+         c.rotate(Math.PI/4);c.fillStyle='#c4925e';c.fillRect(-6,38,12,25);
+       }
+       c.rotate(-t*.25);
+     }
+     c.scale(g.id===3||g.id===9?1.2:1,1);
      for(const side of [-1,1]){
        c.save();c.scale(side,1);
        c.rotate(Math.sin(t*3)*.09);
@@ -99,7 +98,7 @@ export function paint(c:CanvasRenderingContext2D,g:Assault,animate:boolean){
  c.fillStyle='#8dd7ef';c.beginPath();c.moveTo(-5,16);c.lineTo(0,39+4*Math.sin(t*30));c.lineTo(5,16);c.fill();
  drawShip(c,0,0,1.1);c.restore();
  if(g.id){
-   c.fillStyle='#081220dd';c.fillRect(60,0,360,36);
-   c.textAlign='center';c.font='bold 17px system-ui';c.fillStyle='#e2d4bb';c.fillText(g.objective,240,24);
+   c.shadowColor='#040a16';c.shadowBlur=8;
+   c.textAlign='center';c.font='bold 17px system-ui';c.fillStyle='#e2d4bb';c.fillText(g.objective,240,24);c.shadowBlur=0;
  } else if(!g.aliens.length){c.textAlign='center';c.font='24px Georgia';c.fillStyle='#f3dbac';c.fillText('Formation cleared',240,365);}
 }

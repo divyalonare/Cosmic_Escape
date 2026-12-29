@@ -1,0 +1,15 @@
+.overlay section{position:static}
+.overlay aside,.overlay section canvas,.overlay footer,.overlay strong{visibility:hidden}
+article{overflow:auto;position:absolute;inset:52px 0 0;display:flex;align-items:center;flex-direction:column;text-align:center;padding:28px 6%;background:radial-gradient(ellipse closest-side,#040917eb,transparent 100%)}
+article>:first-child{margin-top:auto}
+article>:last-child{margin-bottom:auto}
+article span{margin:3px 0}
+article small{color:#aaccdf;margin-bottom:22px;letter-spacing:.06em}
+article a,article button{margin-top:24px;background:#dbc39d;color:#101623;padding:13px 28px;border-radius:30px}
+article h1{font-size:clamp(36px,5vw,76px)}
+article p{max-width:47ch;font-size:clamp(16px,1.35vw,21px);color:#ece6da}
+article label{font-size:15px}
+article button:hover,article a:hover{background:#f4dab1;color:#111}
+h1{margin:12px 0}
+p{margin:0 auto 22px;line-height:1.5}
+@media(max-height:500px){article{inset:40px 0 0;padding:12px}article h1{font-size:30px}article p{margin-bottom:4px}}

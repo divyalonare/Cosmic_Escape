@@ -51,6 +51,26 @@ const dialogue = [
     ["Lyra Chen","The tower is feeding our coordinates to the invaders. Its guardian just woke up."],
     ["ORBIT","Fire the pulse to drop the shield. Hit the core before it closes."],
     ["Nova Arden","Once that tower goes dark, we follow the signal to Jupiter."]
+  ],
+  [
+    ["ORBIT","Jupiter orbit. Two squadrons are closing on the evacuation fleet."],
+    ["Nova Arden","Put us between them and the civilians. Let them chase me."],
+    ["Lyra Chen","Clear both waves. I’ll trace the command ship through the storm."]
+  ],
+  [
+    ["Lyra Chen","Three relays hold the pieces of the Helios key."],
+    ["ORBIT","Collect the three gold fragments. The command ship will try to stop you."],
+    ["Nova Arden","We take down that ship and bring the key home."]
+  ],
+  [
+    ["ORBIT","Earth orbit. The transmitter is ready. Yesterday is listening."],
+    ["Lyra Chen","Keep that transmitter alive for two waves. Shoot down the red bolts."],
+    ["Nova Arden","I know what to say now. Nova, shut down Helios. They follow the light."]
+  ],
+  [
+    ["Lyra Chen","She heard you. The last evacuation ship just cleared the station."],
+    ["Nova Arden","Then let’s put out the light. How do I get to the core?"],
+    ["ORBIT","Destroy the four anchors. Pulse the shield, then fire into the core."]
   ]
 ];
 
@@ -151,7 +171,7 @@ export class CampaignPage {
     const options = this.settings.value();
     const frame = this.frame();
     if (withEffect && options.effects && frame === 0) {
-      const cue = ['breakup', 'rescue', 'decoder', 'breakup', 'decoder', 'rescue', 'breakup'][this.selected];
+      const cue = ['breakup', 'rescue', 'decoder', 'breakup', 'decoder', 'rescue', 'breakup', 'breakup', 'decoder', 'rescue', 'decoder'][this.selected];
       this.effect = new Audio('assets/sounds/comic/' + cue + '.wav');
       this.effect.volume = .32;
       void this.effect.play().catch(error => console.warn('Comic effect unavailable', error));

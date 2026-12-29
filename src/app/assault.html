@@ -1,5 +1,6 @@
 ﻿<ion-content [scrollY]="false">
-<main>
+<main [class.overlay]="state()!=='running'">
+<canvas #sky class="sky" aria-hidden="true"></canvas>
 <header>
   <a [routerLink]="id ? '/campaign' : '/home'">‹ {{id ? 'Map' : 'Menu'}}</a>
   <strong>{{title}}</strong>
@@ -7,10 +8,10 @@
 </header>
 <div class="deck">
   <aside>
-    <label>ASTRA · HULL</label>
+    <label>Hull</label>
     <b>{{ game.hp }}%</b>
     <progress max="100" [value]="game.hp"></progress>
-    <label>WAVE {{ game.wave+1 }}</label>
+    <label>Wave {{ game.wave+1 }}</label>
     <b>{{ game.stage }}</b>
     <span>{{ game.aliens.length }} hostiles</span>
   </aside>
@@ -20,23 +21,23 @@
       (pointerup)="release($event)" (pointercancel)="release($event)" (lostpointercapture)="release($event)"></canvas>
     @if(state()==='won'){
       <article>
-        <label>{{chapterEnd?'CHAPTER COMPLETE':'MISSION COMPLETE'}}</label>
-        <h1>{{title}}</h1><p>{{spec.ending}}</p>
+        <label>{{id===11?'Campaign complete':chapterEnd?'Chapter complete':'Mission complete'}}</label>
+        <h1>{{title}}</h1><small>{{game.score}} points · {{game.kills}} destroyed · {{game.hp}}% hull</small><p>{{spec.ending}}</p>
         @for(award of awards;track award){<span>{{award}}</span>}
         <a routerLink="/campaign">Mission map →</a>
       </article>
     } @else if(state() !== 'running'){
       <article>
         <label>VEYR INCURSION</label>
-        <h1>{{ state()==='ready' ? title : state()==='over' ? (game.transport?'Ship lost':'Convoy lost') : 'Paused' }}</h1>
+        <h1>{{ state()==='ready' ? title : state()==='over' ? (game.transport?'Ship lost':id===10?'Transmitter lost':'Convoy lost') : 'Paused' }}</h1>
         <p>{{ state()==='over' ? game.kills+' destroyed · '+game.score+' points' : briefing }}</p>
         <button (click)="start()">{{ state()==='ready' ? 'Launch Astra' : state()==='over' ? 'Try again' : 'Resume' }}</button>
       </article>
     }
   </section>
   <aside>
-    <label>SCORE</label><b>{{ game.score }}</b><span>{{ game.kills }} destroyed</span>
-    <label>WEAPON</label><b>{{game.twin ? 'Twin laser' : 'Pulse laser'}}</b><span>Automatic</span>
+    <label>Score</label><b>{{ game.score }}</b><span>{{ game.kills }} destroyed</span>
+    <label>Weapon</label><b>{{game.twin ? 'Twin laser' : 'Pulse laser'}}</b><span>Automatic</span>
   </aside>
 </div>
 <footer>

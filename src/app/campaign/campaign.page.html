@@ -47,7 +47,7 @@
               <div class="route">
                 @for (mission of chapter.missions; track mission.id) {
                   <button [disabled]="mission.id > campaign.completed()+1 || mission.id > missions.length" (click)="brief(mission.id-1)">
-                    <i>{{ mission.id <= campaign.completed() ? '✓' : '0' + mission.id }}</i>
+                    <i>{{ mission.id <= campaign.completed() ? '✓' : (mission.id < 10 ? '0' : '') + mission.id }}</i>
                     <span>{{ mission.name }}<em>{{ mission.id > missions.length ? 'Coming soon' : mission.id > campaign.completed()+1 ? 'Locked' : missions[mission.id-1].goal }}</em></span>
                   </button>
                 }

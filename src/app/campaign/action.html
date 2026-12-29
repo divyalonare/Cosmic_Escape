@@ -56,6 +56,24 @@
         <g class="pod"><path d="M155 44H177V65H155ZM189 44H211V65H189Z" fill="#587099"/>
         <path d="M177 48H189V62H177Z" fill="#c9b188"/></g>
       }
+      @case (7) {
+        <circle cx="88" cy="66" r="60" fill="#bd8966"/>
+        <path d="M33 43Q85 60 143 42M32 84Q96 101 144 80" fill="none" stroke="#704837" stroke-width="12"/>
+        <ellipse class="ring" cx="110" cy="84" rx="15" ry="8" fill="#daac87"/>
+      }
+      @case (8) {
+        @for(x of [34,96,158];track x){
+          <path class="pod" [attr.transform]="'translate('+x+' 64)'" d="M0 -35L22 0L0 35L-22 0Z" fill="#e1bc70"/>
+        }
+      }
+      @case (9) {
+        <path d="M35 100L100 34L164 100H125L100 77L74 100Z" fill="#7095af"/>
+        @for(r of [18,34,50];track r){<circle class="ring" cx="100" cy="45" [attr.r]="r" fill="none" stroke="#9ed8ec"/>}
+      }
+      @case (10) {
+        @for(r of [57,40,24];track r){<circle class="ring" cx="99" cy="68" [attr.r]="r" fill="#24394c" stroke="#e4b67e"/>}
+        <circle cx="99" cy="68" r="14" fill="#ffc884"/>
+      }
       @default {
         <path fill="#b9abd9" d="M112 19L145 66L112 113L79 66Z"/>
         <circle class="ring" cx="112" cy="66" r="24" stroke="#d5adff" fill="none"/>
@@ -66,4 +84,4 @@
       <path fill="#24394c" d="M254 82L280 74L259 90Z"/></g>
   </g>
 </svg>
-<strong>{{ [['KRAK!', 'BOOM!', 'WHOOSH!'], ['SOS!', 'PING!', 'CLICK!'], ['BZZT!', 'HUMMM', 'ECHO…'], ['LUNA', 'ALERT!', 'L-7'], ['STATIC', 'PING!', 'FILES'], ['LOCK!', 'ZAP!', 'EMP!'], ['AEGIS', 'ALERT!', 'CORE']][mission()][beat()] }}</strong>
+<strong>{{ [['KRAK!', 'BOOM!', 'WHOOSH!'], ['SOS!', 'PING!', 'CLICK!'], ['BZZT!', 'HUMMM', 'ECHO…'], ['LUNA', 'ALERT!', 'L-7'], ['STATIC', 'PING!', 'FILES'], ['LOCK!', 'ZAP!', 'EMP!'], ['AEGIS', 'ALERT!', 'CORE'], ['STORM','DIVE!','LOCK!'], ['KEY','PING!','STRIKE!'], ['LINK','HOLD!','ECHO…'], ['CLEAR','PULSE!','DARK']][mission()][beat()] }}</strong>

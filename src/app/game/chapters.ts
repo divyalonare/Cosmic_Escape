@@ -17,10 +17,12 @@ export const chapters = [
     { id: 7, name: 'The Guardian', limit: 150, goal: 'Use Pulse (E) to open the shield for 5 seconds. Shoot the core of AEGIS-09.', ending: 'The tower goes dark. One last packet escapes to Jupiter. The Veyr fleet has Earth’s coordinates. Nova sets course to intercept.' }
   ] },
   { title:'The Jupiter Intercept', location:'Jupiter', missions:[
-    {id:8,name:'Intercept the Veyr fleet'}, {id:9,name:'Recover the Helios key'}
+    {id:8,name:'Storm Front',limit:0,goal:'Intercept two squadrons of 10 and 15 fighters. Use Pulse (E) to clear incoming fire.',ending:'The convoy slips through the storm. Lyra traces three gold signals to the flagship. Together they can unlock Helios.'},
+    {id:9,name:'The Helios Key',limit:0,goal:'Break three relays, catch three gold fragments and destroy the flagship.',ending:'The key fits Astra’s console. A channel opens to Earth, exactly one day ago. On the other end, Nova hears her younger self ask where to go.'}
   ] },
   { title:'Last Light', location:'Earth · Finale', missions:[
-    {id:10,name:'Send the warning'}, {id:11,name:'Shut down Helios and save Earth'}
+    {id:10,name:'Yesterday Calling',limit:0,goal:'Protect the transmitter through two waves. Shoot red bolts or press E to clear them.',ending:'The message reaches yesterday’s lunar relay. A violet beacon flashes on the recorder aboard Horizon. The warning that started this flight was Nova’s own.'},
+    {id:11,name:'Last Light',limit:0,goal:'Break four anchors. Press E to open the shield for five seconds and destroy the Helios core.',ending:'Helios goes dark. With no signal to follow, the Veyr fleet turns away. The last transport lands at sunrise. For the first time in a day, Nova hears a message from the present. “Welcome home, Astra.”'}
   ] }
 ];
 

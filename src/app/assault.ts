@@ -4,15 +4,19 @@ import {missions,chapterFinished} from './game/chapters';
 import {ActivatedRoute,RouterLink} from '@angular/router';
 import {IonContent} from '@ionic/angular';
 import {Assault,patterns} from './game/assault';
+import {drawSky} from './flight-sky';
 import {paint} from './assault-art';
 import {AudioService} from './services/audio.service';
 import {SettingsService} from './services/settings.service';
 
 @Component({
  selector:'app-assault', imports:[IonContent,RouterLink],
- templateUrl:'./assault.html',styleUrl:'./assault.scss'
+ templateUrl:'./assault.html',styleUrls:['./assault.scss','./assault-overlay.scss']
 })
 export class AssaultPage implements OnDestroy {
+ @ViewChild('sky') sky!:ElementRef<HTMLCanvasElement>;
+ @HostListener('window:resize')
+ redrawSky(){if(this.active)drawSky(this.sky.nativeElement,this.id);}
  @ViewChild('field') field!:ElementRef<HTMLCanvasElement>;
  private change=inject(ChangeDetectorRef);
  private audio=inject(AudioService);
@@ -37,7 +41,7 @@ export class AssaultPage implements OnDestroy {
  full=signal(false);
  error=signal('');
  ionViewDidEnter(){
-   this.active=true;
+   this.active=true;this.redrawSky();
    this.game=new Assault(this.id);
    this.state.set('ready');
    this.paint();
@@ -75,7 +79,7 @@ export class AssaultPage implements OnDestroy {
    this.paint();
    if(g.won){
      this.pause();
-     this.awards=this.campaign.award({id:this.id,damaged:g.damaged,missed:g.missed,won:true,combat:this.id===6?{kills:g.kills}:undefined});
+     this.awards=this.campaign.award({id:this.id,damaged:g.damaged,missed:g.missed,won:true,combat:this.id===6 || this.id===8?{kills:g.kills}:undefined});
      this.state.set('won');this.audio.cue('record');return;
    }
    if(!g.hp||!g.transport){this.pause();this.state.set('over');this.audio.cue('end');return;}

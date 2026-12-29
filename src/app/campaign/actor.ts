@@ -37,7 +37,9 @@ export class Stage {
     ['concern', 'focus', 'command'],
     ['focus', 'command', 'concern'],
     ['focus', 'shock', 'command'],
-    ['concern', 'focus', 'shock'], ['focus','command','focus'], ['command','shock','command']
+    ['concern', 'focus', 'shock'], ['focus','command','focus'], ['command','shock','command'],
+    ['focus','command','concern'], ['focus','command','focus'],
+    ['focus','concern','command'], ['concern','focus','command']
   ];
   readonly mission = input.required<number>();
   readonly beat = input.required<number>();

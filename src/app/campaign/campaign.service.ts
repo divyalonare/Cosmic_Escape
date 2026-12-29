@@ -16,7 +16,10 @@ export const medals = [
   { name: 'First Strike', hint: 'Destroy the drone patrol', xp: 250 },
   { name: 'Guardian Breaker', hint: 'Defeat AEGIS-09', xp: 500 },
   { name: 'Untouched', hint: 'Win a combat mission without damage', xp: 300 },
-  { name: 'Sharpshooter', hint: 'Destroy 20 drones across successful missions', xp: 150 }
+  { name: 'Sharpshooter', hint: 'Destroy 20 drones across successful missions', xp: 150 },
+  { name:'Keyholder',hint:'Recover the Helios key',xp:350 },
+  { name:'Yesterday’s Echo',hint:'Send the warning',xp:400 },
+  { name:'Homecoming',hint:'Shut down Helios',xp:600 }
 ];
 const legacyKey = 'cosmic-escape.broken-sky.v1';
 const key = 'cosmic-escape.campaign.v2';
@@ -63,7 +66,7 @@ export class CampaignService {
   award(mission: Pick<Mission,'id'|'won'|'damaged'|'missed'> & {combat?:{kills:number}}): string[] {
     if (!mission.won || !canFly(mission.id, this.completed())) return [];
     this.kills += mission.combat?.kills ?? 0;
-    const qualifies = [mission.id===1, mission.id===2, mission.id===2 && !mission.missed, !mission.damaged, mission.id===3, mission.id===4, mission.id===5, mission.id===6, mission.id===7, (mission.id===6 || mission.id===7) && !mission.damaged, this.kills >= 20];
+    const qualifies = [mission.id===1, mission.id===2, mission.id===2 && !mission.missed, !mission.damaged, mission.id===3, mission.id===4, mission.id===5, mission.id===6, mission.id===7, (mission.id===6 || mission.id===7) && !mission.damaged, this.kills >= 20, mission.id===9, mission.id===10, mission.id===11];
     const fresh = medals.flatMap((_,i) => qualifies[i] && !this.earned().includes(i) ? [i] : []);
     this.completed.update(old => Math.max(old, mission.id));
     this.earned.update(old => [...old, ...fresh]);
