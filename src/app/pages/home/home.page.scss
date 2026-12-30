@@ -1,9 +1,9 @@
 ﻿.launch .assault {width:min(66vw,260px);border:1px solid #85bbcb;border-radius:7px;background:#101c2dcc;margin-top:6px;padding:11px 0}
 @media(max-height:520px){.launch .assault{width:23vw;margin:0}.launch ion-button{width:25vw}.launch a{padding:8px}}
-.availability,.install{position:absolute;left:12px;font:13px system-ui;padding:0;color:#b2d6df;background:none}
+.availability,.install{position:absolute;left:calc(12px + env(safe-area-inset-left));font:13px system-ui;padding:0;color:#b2d6df;background:none}
 .availability{top:calc(13px + env(safe-area-inset-top))}
 .install{top:calc(34px + env(safe-area-inset-top));color:#e2d4bb;cursor:pointer;text-decoration:underline}
-.settings { position:absolute; right:6px; top:env(safe-area-inset-top); font-size:15px; }
+.settings { position:absolute; right:calc(6px + env(safe-area-inset-right)); top:env(safe-area-inset-top); font-size:15px; }
 main {
   position: relative;
   height: 100%;
@@ -39,13 +39,13 @@ ion-button {
 span { margin-left: 22px; }
 p { margin: 0; color: #c2c7ce; font: 14px/1.55 system-ui; }
 @media(max-height: 520px) {
-  .launch { bottom: 3%; }
+
   p { display: none; }
 }
 
 a { display:block; width:fit-content; padding:13px 18px; color:#e2d4bb; margin:auto; text-decoration:none; }
 @media(max-height:520px) {
-  .settings { top:0; }
+
   .launch { display:flex; align-items:center; justify-content:center; }
   a { margin:0; }
   ion-button { width:44vw; }

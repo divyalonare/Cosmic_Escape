@@ -22,7 +22,7 @@ export class HowToPlayPage {
     this.result.set('');
     const sent = await this.haptics.play('test');
     if (sent) {
-      this.result.set('500 ms requested on ' + this.haptics.platform + '. Did you feel a pulse?');
+      this.result.set('Feedback requested on ' + this.haptics.platform + '. Did you feel a pulse?');
     }
     setTimeout(() => this.testing.set(false), 500);
   }

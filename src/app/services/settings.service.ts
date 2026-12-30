@@ -12,8 +12,9 @@ export class SettingsService {
   readonly webMotion=signal(false);
   readonly motionError=signal('');
   readonly native=Capacitor.isNativePlatform();
-  readonly browserTiltSupported=!this.native && window.isSecureContext && 'DeviceOrientationEvent' in window;
-  get steering(){return this.native?this.value().tilt:this.webMotion();}
+  readonly android=Capacitor.getPlatform()==='android';
+  readonly browserTiltSupported=!this.android && (this.native || window.isSecureContext) && 'DeviceOrientationEvent' in window;
+  get steering(){return this.android?this.value().tilt:this.webMotion();}
   async setBrowserTilt(enabled:boolean){
     this.motionError.set('');
     this.webMotion.set(false);

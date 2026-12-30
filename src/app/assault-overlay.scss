@@ -5,7 +5,7 @@ footer button{min-height:44px;min-width:56px}
 @media(max-width:600px){main:not(.overlay){grid-template-rows:48px 1fr 68px}}
 .overlay section{position:static}
 .overlay aside,.overlay section canvas,.overlay footer,.overlay strong{visibility:hidden}
-article{overflow:auto;position:absolute;inset:52px 0 0;display:flex;align-items:center;flex-direction:column;text-align:center;padding:28px 6%;background:radial-gradient(ellipse closest-side,#040917eb,transparent 100%)}
+article{overflow:auto;position:absolute;inset:calc(52px + env(safe-area-inset-top)) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;align-items:center;flex-direction:column;text-align:center;padding:28px 6%;background:radial-gradient(ellipse closest-side,#040917eb,transparent 100%)}
 article>:first-child{margin-top:auto}
 article>:last-child{margin-bottom:auto}
 article span{margin:3px 0}

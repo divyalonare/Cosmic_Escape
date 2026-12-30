@@ -114,10 +114,12 @@ export class GamePage implements AfterViewInit, OnDestroy {
       if (this.phase() === 'playing' || this.phase() === 'countdown') this.pause();
       else next();
     });
-    if (this.android) {
+    if (this.settings.native) {
       this.appListener = App.addListener('appStateChange', state => {
         if (!state.isActive) this.pause();
       });
+    }
+    if (this.android) {
       void ScreenOrientation.lock({orientation:'portrait'}).catch(() => {});
       void StatusBar.hide().catch(() => {});
     }
@@ -260,8 +262,9 @@ export class GamePage implements AfterViewInit, OnDestroy {
     this.visible = false;
     this.back?.unsubscribe();
     this.audio.pause();
+    void this.appListener?.then(listener => listener.remove()).catch(() => {});
+    this.appListener = undefined;
     if (this.android) {
-      void this.appListener?.then(listener => listener.remove()).catch(() => {});
       void ScreenOrientation.unlock().catch(() => {});
       void StatusBar.show().catch(() => {});
     }

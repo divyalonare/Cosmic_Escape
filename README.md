@@ -1,63 +1,124 @@
-﻿# Cosmic Escape
+# Cosmic Escape
 
-Cosmic Escape is a portrait survival game built with Ionic Angular, TypeScript, Canvas 2D and Capacitor. The Android app bundles its artwork and audio for offline play. Records and settings stay on the current device.
+[Play in your browser](https://cosmic-escape-ten.vercel.app) · [Controls](#controls) · [Local setup](#local-setup) · [iOS](#ios) · [Android](#android)
 
-## Play
+Pilot Astra through a Veyr invasion. Break enemy formations, intercept fire aimed at civilian transports and recover the Helios key before the fleet reaches Earth.
 
-Campaign opens Broken Sky. Survive for 20 seconds, rescue three blue pods in 32 seconds, then collect four crystals and intercept the violet beacon within 45 seconds. Each mission unlocks the next. The five achievements grant up to 600 XP once per device save. Campaign progress is separate from Endless records.
+Cosmic Escape is a single-player space shooter built with **Ionic Angular, TypeScript, Canvas 2D and Capacitor**. The same game simulation runs in the browser, the installable web app and the native mobile projects.
 
-Open Endless or launch a mission and hold the phone comfortably in portrait for the three-second calibration. Tilt to steer, hold the left or right side of the screen, or use the arrow keys. Touch remains available if the device supplies no orientation readings. Higher tilt sensitivity means less movement is needed.
+![Storm Front gameplay with Astra firing twin lasers over Jupiter and the hull, wave, score and weapon displays](docs/images/battle.png)
 
-- Start with three lives. Damage triggers 1.5 seconds of protection.
-- Earn 10 points per full second and 50 per crystal. Every 30 seconds the game advances a level, up to Event Horizon at three minutes.
-- Shield blocks damage for 5 seconds. Magnet pulls nearby crystals for 8 seconds. Double Score boosts new points for 10 seconds. Slow Motion halves asteroid movement and spawning for 5 seconds. Extra Life restores one life up to three.
-- Pause with the on-screen control, Escape or Android Back during flight. Leaving the foreground pauses play. Resume recalibrates and keeps your score, obstacles and active powers. Restart or Main menu discards the unfinished flight. A paused flight lives in memory and cannot survive process termination.
-- A completed flight updates the local best score, highest level, longest survival and cumulative game and crystal counts. Share score opens the system share sheet where supported. Browser fallback copies the result or shows selectable text.
-- Open Settings to change tilt, sensitivity, vibration, sound effects, music or animated starfield and engine trails. Restore defaults affects settings only. How to play includes a direct vibration test.
+| Home | Campaign map | Voiced briefing | Endless |
+| --- | --- | --- | --- |
+| ![Astra above the mountains at launch](docs/images/home.png) | ![Chapter one mission cards](docs/images/campaign.png) | ![Elias Ward calls for help in First Contact](docs/images/briefing.png) | ![Astra fighting a Vanguard formation](docs/images/endless.png) |
 
-## Local development
+*Screenshots from the production web build in WebKit.* [View the tablet layout](docs/images/tablet.png)
 
-Use Node.js 24 and npm. Run these commands from the repository root.
+## Game modes
+
+**Campaign** follows Astra across 15 missions. Tap through each voiced comic, review the objective and select **Start**. Clearing a mission unlocks the next. The campaign includes 14 medals worth a combined 3,500 XP.
+
+| Chapter | Missions | Flight objectives |
+| --- | ---: | --- |
+| 01 · Broken Sky | 3 | Break the blockade, cover a transport and rescue stranded pilots. |
+| 02 · Echoes of the Moon | 4 | Recover lunar files, fight drone patrols and expose the guardian with Pulse. |
+| 03 · The Jupiter Intercept | 4 | Cross the storm, escort a tow and collect the Helios key fragments. |
+| 04 · Last Light | 4 | Defend the transmitter, protect the last transport and disable the Helios core. |
+
+**Endless · Operation Last Stand** puts Astra on convoy duty. Each formation cleared advances the level. Enemies gain armour, fire faster and dive more often. Every fifth level brings a carrier. Combine twin lasers and rapid fire, catch shields and collect repairs to keep flying.
+
+**Classic survival** is available under **How to play**. Start with three lives, dodge asteroids and collect golden crystals. Survive three minutes to reach Event Horizon.
+
+## Controls
+
+| Action | Desktop | Phone or tablet |
+| --- | --- | --- |
+| Fly in combat | Arrow keys, WASD or drag | Slide in any direction or tilt |
+| Fire | Line up below a target | Automatic while flying |
+| Launch a rescue missile | Space | Tap **Missile** |
+| Clear hostile fire when equipped | E | Tap **Pulse** |
+| Pause | Escape | Tap **Pause** |
+| Toggle fullscreen | F where supported | Use the fullscreen control when available |
+| Steer in Classic | Left and right arrows | Tilt or hold either side |
+
+Enable tilt in **Settings** and hold the device steady at launch. On iOS and supported browsers, choose **Use tilt this session** and allow motion access if prompted. Dragging overrides tilt until you lift your finger. Pause and resume to recalibrate. Touch controls work without motion permission.
+
+## Install and play offline
+
+1. Open the [web game](https://cosmic-escape-ten.vercel.app) online. Choose **Install game** where available. On iPhone or iPad, open Safari and choose **Share → Add to Home Screen**.
+2. Launch the installed app online and wait for **Offline ready** before disconnecting.
+3. Between flights, open **Settings → Install & updates → Check for updates**. Choose **Update and reload** when ready. Reloading ends an active flight.
+
+Campaign progress, records and settings stay in local storage through Capacitor Preferences. There is no account or cross-device sync. Clearing site data or removing the app can erase saves. Paused flights live in memory.
+
+## Local setup
+
+Use Node.js 24 and npm. From a terminal, run
 
 ```sh
+git clone https://github.com/divyalonare/Cosmic_Escape.git
+cd Cosmic_Escape
 npm ci
 npm start -- --port 8100
 ```
 
-Open http://localhost:8100/home. The browser supports keyboard and touch controls. Use a physical Android device for real sensor, vibration and system UI checks.
+Open [localhost:8100](http://localhost:8100/home). The development server provides live reload. To test offline play, serve the production build on localhost or HTTPS.
+
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Compile the game logic and run the Node test suite. |
+| `npm run build` | Build into `www/` and generate the versioned offline worker through `scripts/build-offline.mjs`. |
+| `npx serve -s www` | Preview the production build locally with route fallback. |
+
+### Vercel
+
+Import the repository with the project root as the working directory. [vercel.json](vercel.json) sets the install command to `npm ci`, runs `npm run build`, publishes `www/` and routes game URLs to the Angular entry point. After deploying, check a direct visit to `/campaign` and an offline reload.
+
+## iOS
+
+The Capacitor project targets iOS 16 and later. Use a Mac with Xcode and a signing team for device testing. After installing dependencies, run
 
 ```sh
-npm test
+npm run build
+npx cap sync ios
+npx cap open ios
+```
+
+1. Let Xcode resolve Swift packages. Select the **App** target and choose your team under **Signing & Capabilities**. Verify the bundle identifier `com.divyalonare.cosmicescape` is available to your team.
+2. Select a connected iPhone or iPad and press **Run**. Repeat the build and sync commands after web changes.
+3. Test tilt permission, touch fallback, haptics, safe areas and background pause on hardware before archiving.
+
+The [motion permission](ios/App/App/Info.plist) explains tilt steering. The [privacy manifest](ios/App/App/PrivacyInfo.xcprivacy) declares the UserDefaults access used by [Capacitor Preferences](https://capacitorjs.com/docs/apis/preferences). Native builds bundle the game assets and receive updates through new native builds.
+
+## Android
+
+Use Android Studio with SDK 37 and JDK 21. The minimum Android API level is 26.
+
+```sh
 npm run build
 npx cap sync android
 npx cap open android
 ```
 
-The tests compile the engine into dist/tests and use the Node test runner. The production build writes www. Repeat the build and sync after editing web code or assets. Sync updates the native project without generating an APK.
+Wait for Gradle sync, select **app** and run on a connected device. For a test APK, build the debug variant in Android Studio. The standard output is `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-## Android Studio
+## How the game works
 
-Open the android directory, allow Gradle sync to finish, and select the app module. Connect a phone with USB debugging enabled and use Run. For a debug APK, use the APK generation action in the Build menu. The default output is android/app/build/outputs/apk/debug/app-debug.apk. Install the application APK, not the androidTest package. Distribution requires a separate signed release.
-
-### Device checks
-
-1. Start offline. Check the icon, splash, portrait layout and audio. Test tilt and touch.
-2. Pause during a power-up. Wait past its duration and resume. Confirm the timer and position were retained and the countdown recalibrates.
-3. Minimize during countdown and gameplay. Return and confirm play waits for Resume. Check Back and the status bar when leaving the flight.
-4. Change the settings, reopen the app and check persistence. Verify vibration during gameplay and with How to play.
-5. End a flight, open the share sheet and cancel it. Replay and check that the completed score survives a restart. Check the project on a narrow screen and at higher levels.
-
-## Code map
-
-| Location | Responsibility |
+| Source | Responsibility |
 | --- | --- |
-| src/app/pages | Home, instructions, settings and game lifecycle |
-| src/app/components | Sky, score display, pause menu and flight results |
-| src/app/game/engine | Frame loop, rendering, collisions and spawning |
-| src/app/game/entities | Player, asteroid, crystal and power-up models |
-| src/app/game/game-config.ts | Difficulty, scoring and timing constants |
-| src/app/services | Motion, vibration, audio, Preferences records and settings |
-| src/assets/sounds/orbit.wav | Original instrumental loop bundled with the game |
-| tests/game.cjs | Deterministic checks for game rules and replay |
+| [Chapter definitions](src/app/game/chapters.ts) | Mission order, objectives and unlock rules. Use story order when adding missions because existing saves reference stable IDs. |
+| [Campaign](src/app/campaign/) | Comic dialogue, mission selection, awards and saved progress. |
+| [Combat simulation](src/app/game/assault.ts) | Enemy behaviour, weapons, collisions and victory conditions. |
+| [Flight page](src/app/assault.ts) | Input, frame timing, pause handling and feedback. |
+| [Rendering](src/app/assault-art.ts) | Draws actors on a transparent canvas over a separate [sky layer](src/app/flight-sky.ts). |
+| [Classic engine](src/app/game/engine/game-engine.ts) | Survival rules, obstacles and collectibles. |
+| [Services](src/app/services/) | Audio, settings, device feedback, storage and PWA updates. |
 
-Capacitor plugins include Motion, Haptics, Preferences, App, Screen Orientation, Status Bar and Share. Screen orientation and system bar behavior depend on the Android device and OS. No backend or account is needed.
+The sky fills the viewport while the flight area keeps consistent coordinates. The renderer caps background resolution and releases combat canvas buffers when leaving a flight. **Saver** targets 30 FPS, **Auto** and **Balanced** target 60, and **High** targets up to 120 on supported displays.
+
+## Release checks
+
+- Run the tests and production build. Complete a mission and reopen the app to verify unlocks and XP.
+- Start Endless, collect a power-up, background the app and confirm that play waits for **Resume**.
+- Check **How to play → Test Vibration** on hardware. Try dragging with motion permission denied.
+- Test the installed web app offline, including a voiced briefing. Apply an update between runs and verify that progress survives.

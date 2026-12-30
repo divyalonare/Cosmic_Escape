@@ -2,7 +2,8 @@
 export function drawSky(canvas:HTMLCanvasElement,id:number,maxScale=2){
   const w=canvas.clientWidth,h=canvas.clientHeight;
   if(!w||!h)return;
-  const scale=Math.min(maxScale,window.devicePixelRatio||1);
+  // Limit the static layer to about 16 MiB on high-density tablets.
+  const scale=Math.min(maxScale,window.devicePixelRatio||1,Math.sqrt(4194304/(w*h)));
   canvas.width=w*scale;canvas.height=h*scale;
   const c=canvas.getContext('2d')!;
   c.scale(scale,scale);

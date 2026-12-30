@@ -1,6 +1,6 @@
 ﻿import { Injectable, signal } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
-import { Haptics } from '@capacitor/haptics';
+import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 
 const pulseMs = {
   crystal: 100,
@@ -21,7 +21,14 @@ export class HapticsService {
       if (!Capacitor.isPluginAvailable('Haptics')) {
         throw new Error('Haptics plugin unavailable on ' + this.platform);
       }
-      await Haptics.vibrate({ duration: pulseMs[event] });
+      if (this.platform !== 'ios') {
+        await Haptics.vibrate({ duration: pulseMs[event] });
+      } else if (event === 'record' || event === 'end') {
+        await Haptics.notification({ type: event === 'record' ? NotificationType.Success : NotificationType.Error });
+      } else {
+        const style = event === 'crystal' ? ImpactStyle.Light : event === 'power' ? ImpactStyle.Medium : ImpactStyle.Heavy;
+        await Haptics.impact({ style });
+      }
       this.error.set('');
       return true;
     } catch (err) {

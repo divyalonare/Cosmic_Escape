@@ -4,7 +4,7 @@
 <header>
   <a [routerLink]="id ? '/campaign' : '/home'">‹ {{id ? 'Map' : 'Menu'}}</a>
   <strong>{{title}}</strong>
-  <button (click)="fullscreen()">{{ error() || (full() ? 'Exit full' : 'Fullscreen') }}</button>
+  <button [style.visibility]="supportsFullscreen ? null : 'hidden'" (click)="fullscreen()">{{ error() || (full() ? 'Exit full' : 'Fullscreen') }}</button>
 </header>
 <div class="deck">
   <aside>

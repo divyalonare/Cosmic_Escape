@@ -12,6 +12,7 @@ import {Assault} from './game/assault';
 import {drawSky} from './flight-sky';
 import {paint} from './assault-art';
 import {AudioService} from './services/audio.service';
+import {HapticsService} from './services/haptics.service';
 import {SettingsService} from './services/settings.service';
 
 @Component({
@@ -46,7 +47,8 @@ export class AssaultPage implements OnDestroy {
  private touch?:{x:number;y:number};
  private listener?:PluginListenerHandle;
  private session=0;
- readonly android=Capacitor.getPlatform()==='android';
+ readonly supportsFullscreen=!!document.fullscreenEnabled;
+ private haptics=inject(HapticsService);
  get steering(){return this.settings.steering;}
  readonly tiltStatus=signal('');
  private async enableTilt(){
@@ -58,7 +60,7 @@ export class AssaultPage implements OnDestroy {
    let neutral:{x:number;y:number;angle:number}|undefined;
    const handle=await Motion.addListener('orientation',({gamma,beta})=>{
      if(token!==this.session || !Number.isFinite(gamma) || !Number.isFinite(beta))return;
-     const angle=screen.orientation?.angle??0;
+     const angle=((screen.orientation?.angle??window.orientation??0)+360)%360;
      if(!neutral || neutral.angle!==angle){
        neutral={x:gamma,y:beta,angle};
        this.tiltStatus.set('Tilt + drag');
@@ -93,7 +95,7 @@ export class AssaultPage implements OnDestroy {
  error=signal('');
  ionViewDidEnter(){
    this.active=true;
-   if(this.android)this.appListener=App.addListener('appStateChange',state=>{
+   if(Capacitor.isNativePlatform())this.appListener=App.addListener('appStateChange',state=>{
      if(!state.isActive)this.pause();
    });
    void this.settings.ready.then(()=>this.redrawSky());
@@ -108,6 +110,8 @@ export class AssaultPage implements OnDestroy {
    void this.appListener?.then(handle=>handle.remove());
    this.appListener=undefined;
    this.pause();
+   // Release pixel buffers while Ionic retains the inactive page.
+   for(const {nativeElement} of [this.field,this.sky])nativeElement.width=nativeElement.height=1;
    if(document.fullscreenElement)void document.exitFullscreen();
  }
  ngOnDestroy(){this.ionViewWillLeave();}
@@ -135,6 +139,10 @@ export class AssaultPage implements OnDestroy {
    if(hp!==g.hp || score!==g.score || wave!==g.wave || now-this.lastHud>=100){
      this.lastHud=now;
      this.change.markForCheck();
+   }
+   if(this.settings.native && this.settings.value().vibration){
+     if(g.won)void this.haptics.play('record');
+     else if(hp>g.hp)void this.haptics.play('damage');
    }
    if(hp>g.hp)this.audio.cue('damage');
    else if(kills!==g.kills || score!==g.score)this.audio.cue('crystal');

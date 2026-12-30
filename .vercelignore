@@ -1,4 +1,6 @@
 android/
+ios/
+docs/
 www/
 dist/
 .angular/

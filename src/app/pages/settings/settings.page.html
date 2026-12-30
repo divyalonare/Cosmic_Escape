@@ -18,7 +18,7 @@
       <p role="status">{{pwa.message()}}</p>
     }
     <h2>Flight controls</h2>
-    @if(settings.native){
+    @if(settings.android){
     <ion-toggle [checked]="options.tilt" (ionChange)="settings.change({tilt:$event.detail.checked})">Tilt steering on Android</ion-toggle>
     } @else if(settings.browserTiltSupported){
       <ion-toggle [checked]="settings.webMotion()" (ionChange)="settings.setBrowserTilt($event.detail.checked)">Use tilt this session</ion-toggle>

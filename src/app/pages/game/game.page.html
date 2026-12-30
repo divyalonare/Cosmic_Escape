@@ -60,7 +60,7 @@
     } @else if (phase() === 'countdown') {
       <a routerLink="/home" aria-label="Return to home">‹ <span>Home</span></a>
     }
-    @if (android && haptics.error()) {
+    @if (settings.native && haptics.error()) {
       <div class="vibration-error" role="status">{{ haptics.error() }}</div>
     }
   </div>
