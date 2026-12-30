@@ -25,7 +25,7 @@ export class AudioService {
     router.events.subscribe(event => {
       if (!(event instanceof NavigationEnd)) return;
       const page = event.urlAfterRedirects.split(/[/?#]/)[1];
-      this.selected = page === 'campaign' ? 'campaign'
+      this.selected = page === 'campaign' || page === 'last-stand' ? 'campaign'
         : page === 'game' || page === 'flight' || page === 'assault' ? undefined : 'menu';
       this.refresh();
     });
@@ -65,7 +65,7 @@ export class AudioService {
   private refresh(enabled = this.settings.value().music) {
     const active = enabled && this.loaded && this.unlocked && !document.hidden;
     if (active && this.selected && !this.tracks.has(this.selected)) {
-      const track = new Audio('assets/sounds/' + this.selected + '.wav');
+      const track = new Audio('assets/sounds/' + this.selected + '.mp3');
       track.loop = true;
       track.volume = 0;
       this.tracks.set(this.selected, track);

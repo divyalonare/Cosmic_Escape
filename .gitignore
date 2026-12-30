@@ -6,3 +6,6 @@ out-tsc/
 *.log
 .idea/
 local.properties
+
+.vercel
+.env*

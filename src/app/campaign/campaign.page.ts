@@ -203,13 +203,13 @@ export class CampaignPage {
     const frame = this.frame();
     if (withEffect && options.effects && frame === 0) {
       const cue = ['breakup', 'rescue', 'decoder', 'breakup', 'decoder', 'rescue', 'breakup', 'breakup', 'decoder', 'rescue', 'decoder','breakup','rescue','decoder','breakup','rescue'][this.selected];
-      this.effect = new Audio('assets/sounds/comic/' + cue + '.wav');
+      this.effect = new Audio('assets/sounds/comic/' + cue + '.mp3');
       this.effect.volume = .32;
       void this.effect.play().catch(error => console.warn('Comic effect unavailable', error));
     }
     if (!options.voices) return;
     const clip = 'mission-' + (this.selected + 1) + '-' + (frame + 1);
-    const speech = this.speech = new Audio('assets/sounds/comic/' + clip + '.wav');
+    const speech = this.speech = new Audio('assets/sounds/comic/' + clip + '.mp3');
     speech.onplaying = () => {
       if (this.speech !== speech) return;
       this.stopMeter();

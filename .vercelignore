@@ -1,0 +1,7 @@
+android/
+www/
+dist/
+.angular/
+.env*
+src/assets/sounds/**/*.wav
+src/assets/sounds/*.wav

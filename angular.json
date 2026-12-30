@@ -30,6 +30,7 @@
               {
                 "glob": "**/*",
                 "input": "src/assets",
+                "ignore": ["**/*.wav"],
                 "output": "assets"
               }
             ],
