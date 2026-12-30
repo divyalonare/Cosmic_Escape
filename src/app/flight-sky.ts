@@ -8,7 +8,7 @@ export function drawSky(canvas:HTMLCanvasElement,id:number){
   c.scale(scale,scale);
   let seed=704;
   function rand(){seed=seed*16807%2147483647;return seed/2147483647;}
-  const jupiter=id===8||id===9, moon=id>=4&&id<=7;
+  const jupiter=[8,9,12,13].includes(id), moon=id>=4&&id<=7;
   function haze(x:number,y:number,r:number,color:string){
     const g=c.createRadialGradient(x,y,0,x,y,r);
     g.addColorStop(0,color);g.addColorStop(1,'transparent');

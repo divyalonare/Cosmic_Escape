@@ -1,4 +1,6 @@
-﻿type Point = {x:number;y:number};
+﻿import {position} from './chapters';
+import {supplies,transmission} from './endless';
+type Point = {x:number;y:number};
 interface Alien extends Point {
   hp:number; max:number; index:number; dive:number; origin:Point; aim:Point; flash:number;
 }
@@ -18,7 +20,11 @@ const operations:Record<number,string[]> = {
   8:['Storm scouts','Heavy fighters'],
   9:['Key relays','Veyr flagship'],
   10:['First transmission','Final uplink'],
-  11:['Power anchors','Helios core']
+  11:['Power anchors','Helios core'],
+  12:['Minefield','Orbit patrol','Heavy grid'],
+  13:['Scout escort','Pursuit','Blockade'],
+  14:['Gate jammers','Interceptors','Gate guards'],
+  15:['Picket line','Heavy fighters','Siege carrier']
 };
 
 export class Assault {
@@ -30,20 +36,44 @@ export class Assault {
   shield=0;
   missiles=4;
   rocks:(Point & {hp:number;speed:number})[]=[];
-  drops:(Point & {kind:'pod'|'crystal'|'beacon'|'gun'|'shield'|'file'})[]=[];
+  drops:(Point & {kind:'pod'|'crystal'|'beacon'|'gun'|'shield'|'file'|'repair'|'rapid'})[]=[];
   private dropDelay=2;
   private broken=0;
   private rockDelay=0;
   damaged=false;
 
+  tilt={x:0,y:0};
+  rapid=0;
+  twinTime=0;
+  private supplyIndex=0;
+  private pickupTime=0;
+  private pickup='';
+  get level(){return this.wave+1;}
+  get saved(){return Math.floor(this.wave/5);}
+  get carrier(){return !this.id && this.level%5===0;}
+  get difficulty(){return ['Patrol','Danger','Severe','Extreme'][Math.min(3,Math.floor(this.wave/5))];}
+  get radio(){
+    if(this.pickupTime>0)return this.pickup;
+    if(this.carrier && !this.aliens.length)return 'Lyra · Gate clear! Convoy '+(this.saved+1)+' made it through.';
+    return transmission(this.wave);
+  }
+  get buffs(){
+    return [[this.twinTime,'Twin'],[this.rapid,'Rapid'],[this.shield,'Shield']]
+      .filter(([n])=>Number(n)>0).map(([n,label])=>label+' '+Math.ceil(Number(n))+'s').join(' · ');
+  }
+  private supply(a:Point){
+    const kind=supplies[this.supplyIndex++%supplies.length];
+    this.drops.push({x:clamp(a.x,35,445),y:Math.min(a.y,380),kind});
+  }
+
   cooldown=0;
   pulseTime=0;
   get lunar(){return this.id>=4 && this.id<=7;}
-  get pulseEnabled(){return this.id>=6 && this.id<=11;}
-  get defending(){return this.rescue || this.id===10;}
+  get pulseEnabled(){return this.id>=6;}
+  get defending(){return this.rescue || this.id===10 || this.id===13;}
   get core(){return this.id===7 || (this.id===11 && this.wave===1);}
   get sealed(){return this.core && !this.pulseTime;}
-  get rockGoal(){return this.id===4?8:this.id===1?10:0;}
+  get rockGoal(){return this.id===12?12: this.id===4?8:this.id===1?10:0;}
   get debris(){return this.wave===0 && this.broken<this.rockGoal;}
 
   pulse(){
@@ -54,9 +84,9 @@ export class Assault {
     this.shield=1;
   }
 
-  get stage(){return operations[this.id]?.[this.wave] ?? patterns[this.pattern];}
-  get boss(){return this.core || (this.id===9 && this.wave===1) || this.id===1 && this.wave===3 || this.id===3 && this.wave===2;}
-  get jammer(){return [3,5,9,11].includes(this.id) && this.wave===0;}
+  get stage(){return this.carrier?'Veyr carrier':operations[this.id]?.[this.wave] ?? patterns[this.pattern];}
+  get boss(){return (this.id===15 && this.wave===2) ||  this.carrier || this.core || (this.id===9 && this.wave===1) || this.id===1 && this.wave===3 || this.id===3 && this.wave===2;}
+  get jammer(){return [3,5,9,11,14].includes(this.id) && this.wave===0;}
   get rescue(){return this.id===2;}
   get objective(){
     if(this.rockGoal && !this.wave)return 'Break rocks · '+this.broken+'/'+this.rockGoal;
@@ -64,6 +94,7 @@ export class Assault {
     if(this.id===6)return 'Drones destroyed · '+this.kills+'/15';
     if(this.id===9 && this.jammer)return 'Relays left '+this.aliens.length+' · Key '+this.cargo+'/3';
     if(this.id===9 && !this.aliens.length)return 'Catch gold · '+this.cargo+'/3';
+    if(this.id===13)return 'Scout '+this.transport+'% · '+this.aliens.length+' left';
     if(this.id===10)return 'Transmitter '+this.transport+'% · '+this.aliens.length+' left';
     if(this.id===11 && this.jammer)return 'Anchors left · '+this.aliens.length;
     if(this.id===11 && !this.aliens.length)return 'Helios offline';
@@ -72,6 +103,7 @@ export class Assault {
     if(this.rescue)return 'Pods '+this.cargo+'/3  ·  Convoy '+this.transport+'%';
     if(this.id===3 && this.wave===3)return this.cargo<4?'Catch gold · '+this.cargo+'/4':'Catch the violet beacon';
     if(this.boss)return this.stage+' · '+(this.aliens[0]?.hp??0)+' HP';
+    if(this.id===14 && this.jammer)return 'Gate jammers · '+this.aliens.length+' left';
     if(this.jammer)return 'Jammers '+(4-this.aliens.length)+'/4 · Gold '+this.cargo+'/4';
     return this.stage+' · '+this.aliens.length+' left';
   }
@@ -86,8 +118,9 @@ export class Assault {
     this.aliens.splice(this.aliens.indexOf(a),1);
     this.score+=a.max*100;
     this.kills++;
+    if(!this.id && (this.carrier || (this.count-this.aliens.length)%5===2))this.supply(a);
     this.sparks.push({x:a.x,y:a.y,age:0});
-    if(this.jammer && this.id!==11)this.drops.push({x:a.x,y:a.y,kind:this.id===5?'file':'crystal'});
+    if(this.jammer && this.id!==11 && this.id!==14)this.drops.push({x:a.x,y:a.y,kind:this.id===5?'file':'crystal'});
     if(!this.aliens.length)this.breakTime=1.3;
   }
 
@@ -121,7 +154,17 @@ export class Assault {
     this.drops=this.drops.filter(d=>{
       d.y+=dt*116;
       if(near(d,this.player,38)){
-        if(d.kind==='gun')this.twin=true;
+        if(!this.id){
+          if(d.kind==='gun'){this.twin=true;this.twinTime=12;this.pickup='Twin lasers · 12 seconds';}
+          if(d.kind==='shield'){this.shield=8;this.pickup='Shield · 8 seconds';}
+          if(d.kind==='rapid'){this.rapid=10;this.pickup='Rapid fire · 10 seconds';}
+          if(d.kind==='repair'){
+            const gain=Math.min(30,100-this.hp);
+            this.hp+=gain;this.pickup=gain?'Hull repaired · +'+gain+'%':'Hull already full · +50 points';
+          }
+          this.pickupTime=1.6;
+        }
+        else if(d.kind==='gun')this.twin=true;
         else if(d.kind==='shield')this.shield=8;
         else if(d.kind==='beacon')this.won=true;
         else this.cargo++;
@@ -154,15 +197,23 @@ export class Assault {
   private diveAt=4;
   private breakTime=0;
 
-  constructor(readonly id=0){ this.twin=id>=8;this.spawn(); }
+  readonly pressure:number;
+  constructor(readonly id=0){
+    this.pressure=Math.max(0,position(id)-7);
+    this.twin=id>=8;this.spawn();
+  }
 
-  get pattern(){return this.id===6 || this.id===8?this.wave+1: this.id===1 ? (this.wave===1?1:0) : this.wave%3;}
+  get pattern(){return this.id===6 || this.id===8 || this.id===15?(this.wave+1)%3: this.id===1 ? (this.wave===1?1:0) : this.wave%3;}
   get count(){
+    if(this.carrier)return 1;
     if(this.id===1)return [0,6,7,1][this.wave];
     if(this.id===3)return [4,10,1,0][this.wave];
     if(this.id===4)return this.wave?10:0;
     if(this.id===5)return this.wave?10:5;
     if(this.id===6)return this.wave?8:7;
+    if(this.id===12 && this.wave===0)return 0;
+    if(this.id===14 && this.wave===0)return 5;
+    if(this.id===15 && this.wave===2)return 1;
     if(this.id===7)return 1;
     if(this.id===9)return this.wave?1:3;
     if(this.id===11)return this.wave?1:4;
@@ -173,7 +224,7 @@ export class Assault {
     this.volley=2;
     this.diveAt=4;
     this.aliens=Array.from({length:this.count},(_,index)=>{
-      const hp=this.boss ? (this.id===1?24:this.id===7?72:this.id===11?120:this.id===9?88:60) : this.jammer?5:this.id===1?1:[1,2,3][this.pattern];
+      const hp=this.carrier?36+Math.floor(this.wave/5)*10:this.boss ? (this.id===1?24:this.id===7?72:this.id===11?156:this.id===15?112:this.id===9?96:60) : this.jammer?5+this.pressure:this.id===1?1:[1,2,3][this.pattern]+(this.id?Math.ceil(this.pressure/3):Math.min(5,Math.floor(this.wave/5)));
       return {index,hp,max:hp,x:240,y:-40,dive:0,flash:0,origin:{x:0,y:0},aim:{x:0,y:0}};
     });
   }
@@ -182,7 +233,7 @@ export class Assault {
     const t=this.timeInWave;
     const x=240+Math.sin(t*1.1)*48;
     if(this.boss)return {x:240+Math.sin(t*.8)*115,y:165+Math.cos(t)*30};
-    if(this.jammer)return {x:240+(i-(this.count-1)/2)*(this.id===5?90:100),y:145+65*(i%2)};
+    if(this.jammer)return {x:240+(i-(this.count-1)/2)*(this.count===5?90:100),y:145+65*(i%2)};
     if(this.pattern===0)return {x:x+(i-3)*52,y:260-Math.abs(i-3)*42};
     if(this.pattern===1){
       const a=i*Math.PI*2/this.count+t*.68;
@@ -191,10 +242,16 @@ export class Assault {
     return {x:x+(i%5-2)*68,y:130+Math.floor(i/5)*62+Math.sin(t*2)*16};
   }
 
-  clearInput(){this.keys.clear();this.target=undefined;}
+  clearInput(){this.tilt={x:0,y:0};this.keys.clear();this.target=undefined;}
 
   update(dt:number){
     if(this.hp<=0 || this.won || !this.transport)return;
+    if(!this.id){
+      this.twinTime=Math.max(0,this.twinTime-dt);
+      this.twin=this.twinTime>0;
+      this.rapid=Math.max(0,this.rapid-dt);
+      this.pickupTime=Math.max(0,this.pickupTime-dt);
+    }
     this.cooldown=Math.max(0,this.cooldown-dt);
     this.pulseTime=Math.max(0,this.pulseTime-dt);
     this.shield=Math.max(0,this.shield-dt);
@@ -203,10 +260,10 @@ export class Assault {
     this.grace=Math.max(0,this.grace-dt);
     const p=this.player;
     const down=(a:string,b:string)=>Number(this.keys.has(a)||this.keys.has(b));
-    const dx=this.target ? this.target.x-p.x : down('ArrowRight','KeyD')-down('ArrowLeft','KeyA');
-    const dy=this.target ? this.target.y-p.y : down('ArrowDown','KeyS')-down('ArrowUp','KeyW');
+    const dx=this.target ? this.target.x-p.x : !this.keys.size?this.tilt.x:down('ArrowRight','KeyD')-down('ArrowLeft','KeyA');
+    const dy=this.target ? this.target.y-p.y : !this.keys.size?this.tilt.y:down('ArrowDown','KeyS')-down('ArrowUp','KeyW');
     const length=Math.hypot(dx,dy);
-    const distance=Math.min(this.target?length:Infinity,380*dt);
+    const distance=Math.min(this.target?length:380*dt*length,380*dt);
     if(length){
       p.x=clamp(p.x+dx/length*distance,22,458);
       p.y=clamp(p.y+dy/length*distance,48,728);
@@ -214,7 +271,7 @@ export class Assault {
     this.bank+=(Math.sign(dx)*.17-this.bank)*Math.min(1,dt*10);
     this.reload-=dt;
     if(this.reload<=0){
-      this.reload+=.19;
+      this.reload+=this.rapid>0?.095:.19;
       for(const offset of this.twin?[-10,10]:[0])this.bolts.push({x:p.x+offset,y:p.y-23,vx:0,vy:-710});
     }
     const hurt=()=>{
@@ -223,7 +280,7 @@ export class Assault {
       this.hp=Math.max(0,this.hp-20);
       this.grace=1.15;
     };
-    if(this.id)this.objectives(dt,hurt);
+    this.objectives(dt,hurt);
     const t=this.timeInWave;
     for(const a of this.aliens){
       a.flash=Math.max(0,a.flash-dt);
@@ -244,21 +301,22 @@ export class Assault {
     if(!this.boss && !this.jammer && t>=this.diveAt && ready.length){
       const a=ready[Math.floor(Math.random()*ready.length)];
       a.dive=.001;a.origin={x:a.x,y:a.y};a.aim={x:p.x,y:820};
-      this.diveAt=t+3.6;
+      this.diveAt=t+(this.id?3.6-this.pressure*.18:Math.max(1.6,3.6-this.wave*.12));
     }
     if(t>=this.volley && ready.length){
       const a=ready[Math.floor(Math.random()*ready.length)];
       const escort=this.defending && Math.floor(t/2)%2===1;
       const angle=escort?Math.atan2(700-a.y,240-a.x):Math.atan2(p.y-a.y,p.x-a.x);
+      const speed=this.id?190+this.pressure*12:Math.min(340,190+this.wave*8);
       for(const offset of this.boss ? (a.hp<a.max/2?[-.56,-.28,0,.28,.56]:[-.3,0,.3]) : this.pattern===2?[-.25,0,.25]:[0]){
-        this.shots.push({x:a.x,y:a.y,vx:190*Math.cos(angle+offset),vy:190*Math.sin(angle+offset)});
+        this.shots.push({x:a.x,y:a.y,vx:speed*Math.cos(angle+offset),vy:speed*Math.sin(angle+offset)});
       }
-      this.volley=t+(this.id>=8?.65:this.id?1.45:0)+Math.max(.58,1.15-this.wave*.055);
+      this.volley=t+(this.id>=8?.82-this.pressure*.09:this.id?1.45:0)+Math.max(.58,1.15-this.wave*.055);
     }
     this.shots=this.shots.filter(s=>{
       s.x+=s.vx*dt;s.y+=s.vy*dt;
       if(this.defending && near(s,{x:240,y:700},28)){
-        this.transport=Math.max(0,this.transport-10);
+        this.transport=Math.max(0,this.transport-(this.id===10?18:this.id===13?13:10));
         return false;
       }
       if(near(s,p,17)){hurt();return false;}
@@ -272,7 +330,7 @@ export class Assault {
           this.rocks.splice(this.rocks.indexOf(rock),1);
           this.sparks.push({x:rock.x,y:rock.y,age:0});
           this.broken++;this.score+=50;
-          if(this.broken===3||this.broken===8)this.drops.push({x:rock.x,y:rock.y,kind:this.broken===3?'gun':'shield'});
+          if((this.id===1 && this.broken===3)||this.broken===8)this.drops.push({x:rock.x,y:rock.y,kind:this.broken===3?'gun':'shield'});
           if(this.broken===this.rockGoal)this.breakTime=1;
         }
         return false;
@@ -286,6 +344,7 @@ export class Assault {
       if(this.sealed)return false;
       a.flash=.09;
       if(--a.hp===0)this.destroy(a);
+      else if(this.carrier && a.hp===Math.floor(a.max/2))this.supply(a);
       return false;
     });
     this.sparks=this.sparks.filter(s=>(s.age+=dt)<.4);
@@ -298,7 +357,7 @@ export class Assault {
         return;
       }
       this.shots=[];
-      if(this.id)this.hp=Math.min(100,this.hp+20);
+      if(this.id)this.hp=Math.min(100,this.hp+20-Math.min(12,this.pressure*2));
       this.wave++;this.spawn();
     }
   }

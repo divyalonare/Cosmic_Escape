@@ -3,7 +3,10 @@ import {CampaignService} from './campaign/campaign.service';
 import {missions,chapterFinished} from './game/chapters';
 import {ActivatedRoute,RouterLink} from '@angular/router';
 import {IonContent} from '@ionic/angular';
-import {Assault,patterns} from './game/assault';
+import {Capacitor,PluginListenerHandle} from '@capacitor/core';
+import {Motion} from '@capacitor/motion';
+import {flightTilt} from './game/endless';
+import {Assault} from './game/assault';
 import {drawSky} from './flight-sky';
 import {paint} from './assault-art';
 import {AudioService} from './services/audio.service';
@@ -25,6 +28,34 @@ export class AssaultPage implements OnDestroy {
  private frame=0;
  private last=0;
  private drag?:number;
+ private touch?:{x:number;y:number};
+ private listener?:PluginListenerHandle;
+ private session=0;
+ readonly android=Capacitor.getPlatform()==='android';
+ readonly tiltStatus=signal('');
+ private async enableTilt(){
+   const token=++this.session;
+   await this.settings.ready;
+   const options=this.settings.value();
+   if(token!==this.session || !this.android || !options.tilt)return;
+   this.tiltStatus.set('Hold steady to centre');
+   let neutral:{x:number;y:number;angle:number}|undefined;
+   const handle=await Motion.addListener('orientation',({gamma,beta})=>{
+     if(token!==this.session || !Number.isFinite(gamma) || !Number.isFinite(beta))return;
+     const angle=screen.orientation?.angle??0;
+     if(!neutral || neutral.angle!==angle){
+       neutral={x:gamma,y:beta,angle};
+       this.tiltStatus.set('Tilt + drag');
+     }
+     const pitch=(beta-neutral.y+540)%360-180;
+     this.game.tilt=flightTilt(gamma-neutral.x,pitch,angle,options.sensitivity);
+   });
+   if(token!==this.session){await handle.remove();return;}
+   this.listener=handle;
+   window.setTimeout(()=>{
+     if(token===this.session && !neutral)this.tiltStatus.set('Drag to steer');
+   },1800);
+ }
  readonly id=Number(inject(ActivatedRoute).snapshot.data['mission']??0);
  readonly chapterEnd=chapterFinished(this.id);
  readonly spec=missions[this.id-1];
@@ -32,11 +63,11 @@ export class AssaultPage implements OnDestroy {
  awards:string[]=[];
  game=new Assault(this.id);
  get title(){return this.spec?.name ?? 'Endless';}
- get briefing(){return this.spec?.goal ?? 'Operation Last Stand. Earth’s evacuation fleet needs time. Hold the perimeter against wave after wave of Veyr fighters.';}
+ get briefing(){return this.spec?.goal ?? 'While Nova races to shut down Helios, you fly the rear guard. Lyra has a hospital ship waiting at the gate. Break through five levels to get it home. Then answer the next distress call.';}
  missile(){
    if(this.state()==='running'){this.game.missile();this.change.markForCheck();}
  }
- patterns=patterns;
+
  state=signal<'ready'|'running'|'paused'|'over'|'won'>('ready');
  full=signal(false);
  error=signal('');
@@ -63,19 +94,20 @@ export class AssaultPage implements OnDestroy {
    const resume=this.state()==='paused';
    if(!resume)this.game=new Assault(this.id);
    this.state.set('running');
+   void this.enableTilt().catch(()=>this.tiltStatus.set('Drag to steer'));
    this.audio.start(!resume);
    this.last=performance.now();
    this.frame=requestAnimationFrame(this.tick);
  }
  private tick=(now:number)=>{
    if(!this.active||this.state()!=='running')return;
-   const g=this.game, hp=g.hp, kills=g.kills, wave=g.wave;
+   const g=this.game, hp=g.hp, kills=g.kills, score=g.score;
    let dt=Math.max(0,Math.min(.06,(now-this.last)/1000));
    this.last=now;
    while(dt>0){const step=Math.min(dt,1/90);g.update(step);dt-=step;}
-   if(this.id||hp!==g.hp||kills!==g.kills||wave!==g.wave)this.change.markForCheck();
-   if(hp!==g.hp)this.audio.cue('damage');
-   else if(kills!==g.kills)this.audio.cue('crystal');
+   this.change.markForCheck();
+   if(hp>g.hp)this.audio.cue('damage');
+   else if(kills!==g.kills || score!==g.score)this.audio.cue('crystal');
    this.paint();
    if(g.won){
      this.pause();
@@ -89,7 +121,11 @@ export class AssaultPage implements OnDestroy {
  pause(){
    if(this.state()!=='running')return;
    cancelAnimationFrame(this.frame);
-   this.game.clearInput();this.drag=undefined;
+   this.game.clearInput();this.drag=undefined;this.touch=undefined;
+   ++this.session;
+   void this.listener?.remove();
+   this.listener=undefined;
+   this.tiltStatus.set('');
    this.state.set('paused');this.audio.pause();
  }
  @HostListener('document:visibilitychange')
@@ -128,12 +164,22 @@ export class AssaultPage implements OnDestroy {
    const canvas=this.field.nativeElement;
    if(e.type==='pointerdown'&&e.button===0){
      canvas.setPointerCapture(e.pointerId);this.drag=e.pointerId;
+     if(e.pointerType==='touch')this.touch={x:e.clientX,y:e.clientY};
    }
    if(this.drag!==e.pointerId)return;
    const b=canvas.getBoundingClientRect();
+   if(this.touch){
+     const origin=this.game.target??this.game.player;
+     this.game.target={
+       x:Math.max(22,Math.min(458,origin.x+(e.clientX-this.touch.x)*480/b.width)),
+       y:Math.max(48,Math.min(728,origin.y+(e.clientY-this.touch.y)*760/b.height))
+     };
+     this.touch={x:e.clientX,y:e.clientY};
+     return;
+   }
    this.game.target={x:(e.clientX-b.left)*480/b.width,y:(e.clientY-b.top)*760/b.height};
  }
  release(e:PointerEvent){
-   if(this.drag===e.pointerId){this.drag=undefined;this.game.target=undefined;}
+   if(this.drag===e.pointerId){this.drag=undefined;this.touch=undefined;this.game.target=undefined;}
  }
 }

@@ -11,7 +11,7 @@
     <label>Hull</label>
     <b>{{ game.hp }}%</b>
     <progress max="100" [value]="game.hp"></progress>
-    <label>Wave {{ game.wave+1 }}</label>
+    <label>{{ id ? 'Wave' : 'Level' }} {{ game.level }}</label>
     <b>{{ game.stage }}</b>
     <span>{{ game.aliens.length }} hostiles</span>
   </aside>
@@ -28,9 +28,17 @@
       </article>
     } @else if(state() !== 'running'){
       <article>
-        <label>VEYR INCURSION</label>
-        <h1>{{ state()==='ready' ? title : state()==='over' ? (game.transport?'Ship lost':id===10?'Transmitter lost':'Convoy lost') : 'Paused' }}</h1>
+        <label>{{id?'Veyr incursion':'Operation Last Stand'}}</label>
+        @if(!id && state()!=='ready'){<small>Level {{game.level}} · {{game.saved}} convoys saved · {{game.difficulty}}</small>}
+        <h1>{{ state()==='ready' ? title : state()==='over' ? (game.transport?'Ship lost':id===13?'Scout lost':id===10?'Transmitter lost':'Convoy lost') : 'Paused' }}</h1>
         <p>{{ state()==='over' ? game.kills+' destroyed · '+game.score+' points' : briefing }}</p>
+        @if(!id && state()!=='over'){
+          <small>Ⅱ Twin lasers · S Shield · » Rapid fire · + Repair</small>
+        }
+        @if(android && state()!=='over'){<small>Slide in any direction. Hold steady at launch to centre tilt.</small>}
+        @if(!id && state()!=='paused'){
+          <a routerLink="/last-stand">Replay story</a>
+        }
         <button (click)="start()">{{ state()==='ready' ? 'Launch Astra' : state()==='over' ? 'Try again' : 'Resume' }}</button>
       </article>
     }
@@ -41,11 +49,13 @@
   </aside>
 </div>
 <footer>
-  @if(game.pulseEnabled && state()==='running'){
+  @if(!id){
+    <div class="radio"><b>{{game.difficulty}} · {{game.saved}} saved</b> {{game.radio}}</div>
+  } @else if(game.pulseEnabled && state()==='running'){
     <button [disabled]="game.cooldown>0" (click)="game.pulse()">Pulse · {{game.cooldown ? game.cooldown.toFixed(1)+'s' : '[E]'}}</button>
   } @else if(game.rescue && state()==='running'){
     <button (click)="missile()">Missile · {{game.missiles}} [Space]</button>
-  } @else { <span>WASD / Arrows · Drag to steer</span> }
+  } @else { <span>{{android ? tiltStatus() || 'Drag to steer' : 'WASD / Arrows · Drag to steer'}}</span> }
   @if(state()==='running'){<button (click)="pause()">Ⅱ Pause</button>}
 </footer>
 </main>

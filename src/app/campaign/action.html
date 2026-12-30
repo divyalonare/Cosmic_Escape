@@ -56,6 +56,29 @@
         <g class="pod"><path d="M155 44H177V65H155ZM189 44H211V65H189Z" fill="#587099"/>
         <path d="M177 48H189V62H177Z" fill="#c9b188"/></g>
       }
+      @case (11) {
+        @for(x of [30,87,140];track x){<path class="pod" [attr.transform]="'translate('+x+' '+(x%70+25)+')'" fill="#927260" d="M-19 0L-8 -21L16 -13L25 7L0 20Z"/>}
+      }
+      @case (12) {
+        <path class="pod" fill="#8db6ce" d="M20 90L85 38L157 90L85 73Z"/>
+        <path stroke="#eba26c" d="M25 34L69 60M120 25L94 56"/>
+      }
+      @case (13) {
+        @for(x of [30,90,150];track x){<circle class="ring" [attr.cx]="x" cy="65" r="24" fill="#30435a" stroke="#e69676"/>}
+      }
+      @case (15) {
+        <circle class="ring" cx="110" cy="70" r="61" fill="#16283c" stroke="#aeccda" stroke-width="6"/>
+        <circle cx="110" cy="70" r="47" fill="none" stroke="#587099"/>
+        <g class="pod">
+          <path fill="#b6c4cd" d="M14 95L40 55H108L143 80L114 106H33Z"/>
+          <path fill="#354964" d="M99 63L112 66L129 79H99Z"/>
+          <path fill="#a44f44" d="M54 61H68V74H82V87H68V100H54V87H40V74H54Z"/>
+        </g>
+      }
+      @case (14) {
+        <path fill="#896759" d="M10 20L98 54L185 20L155 107L99 82L45 107Z"/>
+        <circle class="ring" cx="98" cy="62" r="20" fill="#f0b173"/>
+      }
       @case (7) {
         <circle cx="88" cy="66" r="60" fill="#bd8966"/>
         <path d="M33 43Q85 60 143 42M32 84Q96 101 144 80" fill="none" stroke="#704837" stroke-width="12"/>
@@ -84,4 +107,4 @@
       <path fill="#24394c" d="M254 82L280 74L259 90Z"/></g>
   </g>
 </svg>
-<strong>{{ [['KRAK!', 'BOOM!', 'WHOOSH!'], ['SOS!', 'PING!', 'CLICK!'], ['BZZT!', 'HUMMM', 'ECHO…'], ['LUNA', 'ALERT!', 'L-7'], ['STATIC', 'PING!', 'FILES'], ['LOCK!', 'ZAP!', 'EMP!'], ['AEGIS', 'ALERT!', 'CORE'], ['STORM','DIVE!','LOCK!'], ['KEY','PING!','STRIKE!'], ['LINK','HOLD!','ECHO…'], ['CLEAR','PULSE!','DARK']][mission()][beat()] }}</strong>
+<strong>{{ [['KRAK!', 'BOOM!', 'WHOOSH!'], ['SOS!', 'PING!', 'CLICK!'], ['BZZT!', 'HUMMM', 'ECHO…'], ['LUNA', 'ALERT!', 'L-7'], ['STATIC', 'PING!', 'FILES'], ['LOCK!', 'ZAP!', 'EMP!'], ['AEGIS', 'ALERT!', 'CORE'], ['STORM','DIVE!','LOCK!'], ['KEY','PING!','STRIKE!'], ['LINK','HOLD!','ECHO…'], ['CLEAR','PULSE!','DARK'],['MINE!','DIVE!','BREAK!'],['SOS','LOCK!','FIRE!'],['STATIC','HUM','JAM!'],['ALERT','STRIKE!','PULSE'],['DAWN','SOS!','HOLD!']][mission()][beat()] }}</strong>

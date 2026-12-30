@@ -1,9 +1,9 @@
 ﻿import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Preferences } from '@capacitor/preferences';
-import { Mission, missions } from '../game/mission';
+import { Mission } from '../game/mission';
 
-import { canFly, readProgress } from '../game/chapters';
+import { canFly, readProgress, storyOrder } from '../game/chapters';
 
 export const medals = [
   { name: 'First Contact', hint: 'Defeat the Veyr commander', xp: 50 },
@@ -26,6 +26,9 @@ const key = 'cosmic-escape.campaign.v2';
 
 @Injectable({providedIn:'root'})
 export class CampaignService {
+  private readonly cleared=signal<number[]>([]);
+  isCleared(id:number){return this.cleared().includes(id);}
+  unlocked(id:number){return this.isCleared(id) || canFly(id,this.completed());}
   private kills = 0;
   readonly completed = signal(0);
   readonly earned = signal<number[]>([]);
@@ -44,6 +47,17 @@ export class CampaignService {
       const data = readProgress(raw, legacy, medals.length);
       const kills = JSON.parse(raw).kills;
       this.kills = Number.isSafeInteger(kills) && kills >= 0 ? kills : 0;
+      // Preserve cleared original missions without awarding the newly inserted ones.
+      const saved=JSON.parse(raw).cleared;
+      const original=Array.isArray(saved)?saved:[];
+      const ids=storyOrder.slice(0,data.completed).map(m=>m.id);
+      if(data.completed>=8){
+        for(const id of [9,10,11]){
+          if(!original.includes(id))break;
+          if(!ids.includes(id))ids.push(id);
+        }
+      }
+      this.cleared.set(ids);
       this.completed.set(data.completed);
       this.earned.set(data.earned);
       this.introSeen.set(data.introSeen);
@@ -52,7 +66,7 @@ export class CampaignService {
   }
 
   private snapshot() {
-    const cleared = missions.slice(0, this.completed()).map(m => m.id);
+    const cleared = this.cleared();
     return JSON.stringify({ cleared, kills: this.kills, earned: this.earned(), introSeen: this.introSeen() });
   }
 
@@ -64,11 +78,13 @@ export class CampaignService {
   dismissIntro() { this.introSeen.set(true); this.save(); }
 
   award(mission: Pick<Mission,'id'|'won'|'damaged'|'missed'> & {combat?:{kills:number}}): string[] {
-    if (!mission.won || !canFly(mission.id, this.completed())) return [];
+    if (!mission.won || !this.unlocked(mission.id)) return [];
     this.kills += mission.combat?.kills ?? 0;
     const qualifies = [mission.id===1, mission.id===2, mission.id===2 && !mission.missed, !mission.damaged, mission.id===3, mission.id===4, mission.id===5, mission.id===6, mission.id===7, (mission.id===6 || mission.id===7) && !mission.damaged, this.kills >= 20, mission.id===9, mission.id===10, mission.id===11];
     const fresh = medals.flatMap((_,i) => qualifies[i] && !this.earned().includes(i) ? [i] : []);
-    this.completed.update(old => Math.max(old, mission.id));
+    if(!this.isCleared(mission.id))this.cleared.update(ids=>[...ids,mission.id]);
+    const next=storyOrder.findIndex(m=>!this.isCleared(m.id));
+    this.completed.set(next<0?storyOrder.length:next);
     this.earned.update(old => [...old, ...fresh]);
     this.save();
     return fresh.map(i => medals[i].name + ' · +' + medals[i].xp + ' XP');
@@ -79,5 +95,5 @@ export async function unlocked(id: number) {
   const campaign = inject(CampaignService);
   const router = inject(Router);
   await campaign.ready;
-  return canFly(id, campaign.completed()) || router.parseUrl('/campaign');
+  return campaign.unlocked(id) || router.parseUrl('/campaign');
 }

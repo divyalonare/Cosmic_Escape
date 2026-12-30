@@ -32,10 +32,10 @@ export function paint(c:CanvasRenderingContext2D,g:Assault,animate:boolean){
    c.restore();
  }
  for(const d of g.drops){
-   const color={file:'#75e4f2',pod:'#89ceff',gun:'#f7ca72',shield:'#9dfade',crystal:'#ffe787',beacon:'#d6b2ff'}[d.kind];
+   const color={rapid:'#fea685',repair:'#91e69a',file:'#75e4f2',pod:'#89ceff',gun:'#f7ca72',shield:'#9dfade',crystal:'#ffe787',beacon:'#d6b2ff'}[d.kind];
    disc(d.x,d.y,19,color);disc(d.x,d.y,16,'#13233a');
    c.fillStyle=color;c.font='bold 22px system-ui';c.textAlign='center';
-   c.fillText({file:'▤',pod:'+',gun:'Ⅱ',shield:'S',crystal:'◆',beacon:'◎'}[d.kind],d.x,d.y+7);
+   c.fillText({rapid:'»',repair:'+',file:'▤',pod:'+',gun:'Ⅱ',shield:'S',crystal:'◆',beacon:'◎'}[d.kind],d.x,d.y+7);
  }
  for(const a of g.aliens){
    c.save();c.translate(a.x,a.y);
@@ -100,5 +100,7 @@ export function paint(c:CanvasRenderingContext2D,g:Assault,animate:boolean){
  if(g.id){
    c.shadowColor='#040a16';c.shadowBlur=8;
    c.textAlign='center';c.font='bold 17px system-ui';c.fillStyle='#e2d4bb';c.fillText(g.objective,240,24);c.shadowBlur=0;
+ } else if(g.buffs){
+   c.textAlign='center';c.font='bold 17px system-ui';c.fillStyle='#c6edff';c.fillText(g.buffs,240,24);
  } else if(!g.aliens.length){c.textAlign='center';c.font='24px Georgia';c.fillStyle='#f3dbac';c.fillText('Formation cleared',240,365);}
 }

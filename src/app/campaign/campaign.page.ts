@@ -1,8 +1,8 @@
 ﻿import { Component, HostListener, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 import { SkyComponent } from '../components/sky.component';
-import { missions, chapters } from '../game/chapters';
+import { missions, chapters, position } from '../game/chapters';
 import { CampaignService, medals } from './campaign.service';
 
 import { IntroComponent } from './intro.component';
@@ -71,6 +71,34 @@ const dialogue = [
     ["Lyra Chen","She heard you. The last evacuation ship just cleared the station."],
     ["Nova Arden","Then let’s put out the light. How do I get to the core?"],
     ["ORBIT","Destroy the four anchors. Pulse the shield, then fire into the core."]
+  ],
+  [
+    ["ORBIT","A minefield guards the passage to the flagship."],
+    ["Nova Arden","I can cut through the rocks. Watch my tail."],
+    ["Lyra Chen","Break twelve rocks and clear both patrols."]
+  ],
+  [
+    ["Lyra Chen","Our scout found the relays. Now they’re chasing her."],
+    ["ORBIT","Three attack waves are closing on the scout."],
+    ["Nova Arden","Stay behind me. I’ll shoot down their missiles."]
+  ],
+  [
+    ["Nova Arden","Earth is right there. Why is the gate still locked?"],
+    ["Lyra Chen","Five jammers are drowning out the key."],
+    ["ORBIT","Destroy the jammers and both guard formations."]
+  ],
+  [
+    ["ORBIT","Heavy fighters have surrounded the last evacuation ship."],
+    ["Nova Arden","Lyra, get those people out. I’ll take the carrier."],
+    ["Lyra Chen","Two patrols first. Save your pulse for the carrier."]
+  ],
+  [
+    ["Lyra Chen","Dawn to rear guard. We’ve lost an engine. Can you hear me?"],
+    ["ORBIT","Hospital ship Dawn. Two hundred patients on board."],
+    ["Nova Arden","I’m headed for Helios. Pilot, I need you to stay with Dawn."],
+    ["Lyra Chen","A carrier is blocking the gate. We can’t make the jump."],
+    ["ORBIT","Every fifth wave brings another carrier. Supplies are inbound."],
+    ["Nova Arden","Open that gate. Then keep it open for everyone behind us."]
   ]
 ];
 
@@ -84,10 +112,12 @@ export class CampaignPage {
   private audio = inject(AudioService);
   readonly campaign = inject(CampaignService);
   readonly medals = medals;
-  readonly missions = missions;
+  readonly endless=!!inject(ActivatedRoute).snapshot.data['endless'];
+  readonly position=position;
+  readonly missions = [...missions,{name:'Operation Last Stand',goal:'Hold the gate. Save a convoy every five levels.'}];
   readonly chapters = chapters;
   cleared(index: number) {
-    return chapters[index].missions.filter(m => m.id <= this.campaign.completed()).length;
+    return chapters[index].missions.filter(m => this.campaign.isCleared(m.id)).length;
   }
   readonly dialogue = dialogue;
   readonly scene = signal<'intro'|'map'|'brief'|'medals'>('map');
@@ -105,7 +135,8 @@ export class CampaignPage {
     const visit = ++this.visit;
     await Promise.all([this.campaign.ready, this.settings.ready]);
     if (visit !== this.visit) return;
-    if (!this.campaign.introSeen()) this.intro();
+    if(this.endless)this.brief(missions.length);
+    else if (!this.campaign.introSeen()) this.intro();
     else this.scene.set('map');
   }
   ionViewWillLeave() { this.audio.setBriefing(false); this.stopLine(); ++this.visit; window.clearInterval(this.timer); }
@@ -171,7 +202,7 @@ export class CampaignPage {
     const options = this.settings.value();
     const frame = this.frame();
     if (withEffect && options.effects && frame === 0) {
-      const cue = ['breakup', 'rescue', 'decoder', 'breakup', 'decoder', 'rescue', 'breakup', 'breakup', 'decoder', 'rescue', 'decoder'][this.selected];
+      const cue = ['breakup', 'rescue', 'decoder', 'breakup', 'decoder', 'rescue', 'breakup', 'breakup', 'decoder', 'rescue', 'decoder','breakup','rescue','decoder','breakup','rescue'][this.selected];
       this.effect = new Audio('assets/sounds/comic/' + cue + '.wav');
       this.effect.volume = .32;
       void this.effect.play().catch(error => console.warn('Comic effect unavailable', error));

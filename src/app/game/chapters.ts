@@ -18,19 +18,25 @@ export const chapters = [
   ] },
   { title:'The Jupiter Intercept', location:'Jupiter', missions:[
     {id:8,name:'Storm Front',limit:0,goal:'Intercept two squadrons of 10 and 15 fighters. Use Pulse (E) to clear incoming fire.',ending:'The convoy slips through the storm. Lyra traces three gold signals to the flagship. Together they can unlock Helios.'},
+    {id:12,name:'Shatter Belt',limit:0,goal:'Break 12 rocks, then clear the rotating patrol and heavy grid.',ending:'The rocks scatter. A lone scout marks the path to the relays, trailing smoke.'},
+    {id:13,name:'The Long Tow',limit:0,goal:'Defend the scout against three waves. Intercept red shots and use Pulse.',ending:'The scout escapes and sends three coordinates. The flagship is hiding inside the storm.'},
     {id:9,name:'The Helios Key',limit:0,goal:'Break three relays, catch three gold fragments and destroy the flagship.',ending:'The key fits Astra’s console. A channel opens to Earth, exactly one day ago. On the other end, Nova hears her younger self ask where to go.'}
   ] },
   { title:'Last Light', location:'Earth · Finale', missions:[
+    {id:14,name:'Dead Air',limit:0,goal:'Break five jammers and defeat two guard formations to open the Earth gate.',ending:'Earth answers. The key is working, but the transmitter needs cover while Nova records her warning.'},
     {id:10,name:'Yesterday Calling',limit:0,goal:'Protect the transmitter through two waves. Shoot red bolts or press E to clear them.',ending:'The message reaches yesterday’s lunar relay. A violet beacon flashes on the recorder aboard Horizon. The warning that started this flight was Nova’s own.'},
+    {id:15,name:'The Last Transport',limit:0,goal:'Clear two patrols and destroy the evacuation blockade’s carrier.',ending:'The carrier splits open. Dawn makes the jump with all two hundred patients. Only Helios remains.'},
     {id:11,name:'Last Light',limit:0,goal:'Break four anchors. Press E to open the shield for five seconds and destroy the Helios core.',ending:'Helios goes dark. With no signal to follow, the Veyr fleet turns away. The last transport lands at sunrise. For the first time in a day, Nova hears a message from the present. “Welcome home, Astra.”'}
   ] }
 ];
 
-export const missions: typeof earth = chapters.flatMap(chapter => chapter.missions)
-  .filter((item): item is typeof earth[number] => 'limit' in item && 'ending' in item);
+// Existing route, medal and recording IDs stay stable when missions are inserted.
+export const storyOrder=chapters.flatMap(chapter=>chapter.missions);
+export const missions=[...storyOrder].sort((a,b)=>a.id-b.id);
+export const position=(id:number)=>storyOrder.findIndex(m=>m.id===id)+1;
 
 export function canFly(id: number, completed: number) {
-  return missions.some(m => m.id === id) && id <= completed + 1;
+  return position(id)>0 && position(id)<=completed+1;
 }
 
 export function chapterFinished(id: number) {
@@ -43,8 +49,8 @@ export function readProgress(raw: string, legacy: boolean, medalCount: number) {
     ? earth.slice(0, data.completed).map(m => m.id)
     : !legacy && Array.isArray(data.cleared) ? data.cleared : [];
   let completed = 0;
-  for (const m of missions) {
-    if (!ids.includes(m.id) || m.id !== completed + 1) break;
+  for (const m of storyOrder) {
+    if (!ids.includes(m.id)) break;
     completed++;
   }
   const earned = Array.from({length: medalCount}, (_, i) => i)

@@ -1,3 +1,6 @@
+.radio{font-size:clamp(12px,1.2vw,15px);line-height:1.25;color:#d5e7f2}
+.radio b{font:inherit;color:#edcd95;margin-right:8px}
+@media(max-width:600px){main:not(.overlay){grid-template-rows:48px 1fr 68px}}
 .overlay section{position:static}
 .overlay aside,.overlay section canvas,.overlay footer,.overlay strong{visibility:hidden}
 article{overflow:auto;position:absolute;inset:52px 0 0;display:flex;align-items:center;flex-direction:column;text-align:center;padding:28px 6%;background:radial-gradient(ellipse closest-side,#040917eb,transparent 100%)}

@@ -351,23 +351,25 @@ test('guardian shield blocks lasers and pulse has a recharge interval',()=>{
 });
 
 test('Jupiter and Earth finish the campaign in order',()=>{
-  for(const id of [8,9,10,11]){
-    assert.equal(canFly(id,id-2),false);
-    assert.equal(canFly(id,id-1),true);
+  const order=[8,12,13,9,14,10,15,11];
+  for(const id of order){
+    const previous=7+order.indexOf(id);
+    assert.equal(canFly(id,previous-1),false);
+    assert.equal(canFly(id,previous),true);
     const g=new Assault(id);
     for(let i=0;i<30000&&!g.won;i++){
       g.grace=1;
       g.pulse();
-      const item=g.drops[0],foe=g.aliens[0];
+      const item=g.drops[0],foe=g.rocks[0]??g.aliens[0];
       if(item||foe)Object.assign(g.player,{x:item?.x??foe.x,y:item?.y??620});
       g.update(.01);
     }
     assert.ok(g.won,'mission '+id);
-    assert.equal(g.kills,[25,4,17,5][id-8]);
+    assert.equal(g.kills,[25,4,17,5,25,32,30,26][id-8]);
     if(id===9)assert.equal(g.cargo,3);
     assert.equal(chapterFinished(id),id===9||id===11);
   }
-  assert.equal(canFly(12,11),false);
+  assert.equal(canFly(16,15),false);
 });
 test('the final core is shielded and the transmitter can be lost',()=>{
   const g=new Assault(10);
@@ -381,4 +383,53 @@ test('the final core is shielded and the transmitter can be lost',()=>{
   assert.ok(end.sealed);
   end.pulse();
   assert.ok(!end.sealed);
+});
+
+test('Endless power-ups combine, repair is capped and timers expire',()=>{
+  const g=new Assault();
+  g.hp=90;
+  for(const kind of ['gun','rapid','shield','repair'])g.drops.push({...g.player,kind});
+  g.update(.01);
+  assert.equal(g.hp,100);
+  assert.ok(g.twin && g.rapid && g.shield);
+  assert.equal(g.score,200);
+  // Isolate the timers from fresh pickups dropped by defeated fighters.
+  for(let i=0;i<1210;i++){g.drops=[];g.update(.01);}
+  assert.ok(!g.twin&&!g.rapid&&!g.shield);
+});
+test('Endless escalates through two carriers with supplies and continuing rescues',()=>{
+  const g=new Assault(),bosses=[],drops=new Set();
+  for(let i=0;i<60000 && g.level<11;i++){
+    if(g.carrier && bosses.length===g.saved)bosses.push(g.aliens[0].max);
+    for(const item of g.drops)drops.add(item.kind);
+    g.grace=1;
+    g.player.x=g.aliens[0]?.x??240;
+    g.update(.01);
+  }
+  assert.deepEqual(bosses,[36,46]);
+  assert.equal(g.saved,2);
+  assert.equal(g.level,11);
+  assert.equal(g.won,false);
+  assert.equal(drops.size,4);
+  assert.equal(g.difficulty,'Severe');
+});
+test('two-axis flight respects sensitivity, dead zone, rotation and drag priority',()=>{
+  const {flightTilt}=require('../dist/tests/endless');
+  assert.deepEqual(flightTilt(1,2,0,100),{x:0,y:0});
+  assert.deepEqual(flightTilt(14,25,0,100),{x:.5,y:1});
+  assert.deepEqual(flightTilt(14,25,90,200),{x:1,y:-1});
+  const g=new Assault();
+  g.tilt={x:1,y:1};g.target={x:100,y:200};
+  g.update(.01);assert.ok(g.player.x<240&&g.player.y<624);
+  g.target=undefined;const p={...g.player};g.update(.01);
+  assert.ok(g.player.x>p.x&&g.player.y>p.y);
+  g.clearInput();assert.deepEqual(g.tilt,{x:0,y:0});
+});
+
+test('new Endless runs start at level one with no rescues',()=>{
+  const g=new Assault();
+  assert.equal(g.level,1);
+  assert.equal(g.saved,0);
+  assert.equal(g.difficulty,'Patrol');
+  assert.equal(g.carrier,false);
 });
