@@ -1,6 +1,7 @@
+import { PwaService } from '../../services/pwa.service';
 import { StorageService } from '../../services/storage.service';
 import { SkyComponent } from '../../components/sky.component';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { IonButton, IonContent } from '@ionic/angular';
 import { RouterLink } from '@angular/router';
 
@@ -11,5 +12,6 @@ import { RouterLink } from '@angular/router';
   styleUrl: './home.page.scss'
 })
 export class HomePage {
+  readonly pwa=inject(PwaService);
   constructor(readonly storage: StorageService) {}
 }

@@ -11,6 +11,7 @@ import { Capacitor } from '@capacitor/core';
 import { FlightStats, GameEngine } from '../../game/engine/game-engine';
 import { GAME_CONFIG } from '../../game/game-config';
 import type { FlightPhase } from '../../game/models/game-state';
+import {display} from '../../game/display';
 import { MotionService } from '../../services/motion.service';
 import { StorageService } from '../../services/storage.service';
 import { HapticsService } from '../../services/haptics.service';
@@ -121,6 +122,13 @@ export class GamePage implements AfterViewInit, OnDestroy {
       void StatusBar.hide().catch(() => {});
     }
     await this.settings.ready;
+    if(!this.visible)return;
+    const canvas=this.canvasRef.nativeElement;
+    const {scale,fps}=display(this.settings.value().graphics,canvas.clientWidth,devicePixelRatio,GAME_CONFIG.width);
+    canvas.width=GAME_CONFIG.width*scale;
+    canvas.height=GAME_CONFIG.height*scale;
+    canvas.getContext('2d')?.setTransform(scale,0,0,scale,0,0);
+    this.gameEngine?.clock.reset(fps);
     if (document.hidden) this.pause();
     if (this.visible && this.phase() !== 'paused') this.startFlight();
   }
@@ -152,7 +160,7 @@ export class GamePage implements AfterViewInit, OnDestroy {
     this.countdown.set(3);
     this.resetInput();
     const options = this.settings.value();
-    if (this.android && options.tilt) {
+    if (this.settings.steering) {
       void this.motion.startListening(direction => {
         this.tiltDirection = direction;
         this.updateDirection();
@@ -162,7 +170,7 @@ export class GamePage implements AfterViewInit, OnDestroy {
       this.countdown.update(n => n - 1);
       if (this.countdown() > 0) return;
       window.clearInterval(this.timer);
-      const tilt = this.android && options.tilt && this.motion.finishCalibration();
+      const tilt = this.settings.steering && this.motion.finishCalibration();
       this.touchOnly.set(!tilt);
       if (!tilt) void this.motion.stopListening();
       this.phase.set('playing');

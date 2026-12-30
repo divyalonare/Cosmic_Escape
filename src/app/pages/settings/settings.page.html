@@ -4,12 +4,39 @@
     <a routerLink="/home">‹ Main menu</a>
     <h1>Settings</h1>
     @let options = settings.value();
+    @if(pwa.web){
+      <h2>Install &amp; updates</h2>
+      <p role="status">{{pwa.status()}} · {{pwa.installed()?'Standalone':'Browser'}}</p>
+      @if(!pwa.installed()){
+        @if(pwa.prompt()){<button (click)="pwa.install()">Install game</button>}
+        @else {<p>To install, open your browser menu and choose Install app or Add to Home Screen. On iPhone, use Share in Safari.</p>}
+      }
+      @if(pwa.update()){
+        <p>A new version is ready. Reload here when you’re done playing.</p>
+        <button (click)="pwa.apply()">Update and reload</button>
+      } @else {<button (click)="pwa.check(true)">Check for updates</button>}
+      <p role="status">{{pwa.message()}}</p>
+    }
     <h2>Flight controls</h2>
+    @if(settings.native){
     <ion-toggle [checked]="options.tilt" (ionChange)="settings.change({tilt:$event.detail.checked})">Tilt steering on Android</ion-toggle>
+    } @else if(settings.browserTiltSupported){
+      <ion-toggle [checked]="settings.webMotion()" (ionChange)="settings.setBrowserTilt($event.detail.checked)">Use tilt this session</ion-toggle>
+      <p>{{settings.motionError() || 'Requires a motion sensor. Pause and resume to centre the ship.'}}</p>
+    }
     <label for="sensitivity">Tilt sensitivity <output>{{ options.sensitivity }}%</output></label>
-    <input id="sensitivity" type="range" min="50" max="200" step="10" [disabled]="!options.tilt"
+    <input id="sensitivity" type="range" min="50" max="200" step="10" [disabled]="!settings.steering"
       [value]="options.sensitivity" (input)="settings.change({sensitivity: +$any($event.target).value})">
     <p>Higher sensitivity needs less tilt. Touch and arrow keys always work.</p>
+    <h2>Performance</h2>
+    <label for="graphics">Graphics and frame rate</label>
+    <select id="graphics" [value]="options.graphics" (change)="settings.change({graphics:$any($event.target).value})">
+      <option value="auto">Auto · adaptive resolution · 60 FPS</option>
+      <option value="saver">Battery saver · 30 FPS</option>
+      <option value="balanced">Balanced · 60 FPS</option>
+      <option value="high">High · up to 120 FPS</option>
+    </select>
+    <p>Actual frame rate depends on your device and display. Choose battery saver for longer sessions.</p>
     <h2>Feedback and display</h2>
     @for (option of switches; track option[0]) {
       <ion-toggle [checked]="options[option[0]]" (ionChange)="toggle(option[0], $event.detail.checked)">{{ option[1] }}</ion-toggle>

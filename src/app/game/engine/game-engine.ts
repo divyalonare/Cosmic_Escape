@@ -1,3 +1,4 @@
+import {FrameClock} from '../display';
 import { Player } from '../entities/player';
 import { Renderer } from './renderer';
 import { Asteroid } from '../entities/asteroid';
@@ -35,6 +36,7 @@ export class GameEngine {
 
   private renderer: Renderer;
 
+  readonly clock=new FrameClock();
   private animationId = 0;
   private lastTime = 0;
 
@@ -95,6 +97,7 @@ export class GameEngine {
 
     if (!this.running) return;
 
+    if(!this.clock.due(currentTime)){this.animationId=requestAnimationFrame(this.gameLoop);return;}
     const deltaTime = Math.max(
       0,
       Math.min((currentTime - this.lastTime) / 1000, 0.05)

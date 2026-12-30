@@ -6,6 +6,8 @@ import {IonContent} from '@ionic/angular';
 import {Capacitor,PluginListenerHandle} from '@capacitor/core';
 import {Motion} from '@capacitor/motion';
 import {flightTilt} from './game/endless';
+import {App} from '@capacitor/app';
+import {display,FrameClock} from './game/display';
 import {Assault} from './game/assault';
 import {drawSky} from './flight-sky';
 import {paint} from './assault-art';
@@ -19,7 +21,20 @@ import {SettingsService} from './services/settings.service';
 export class AssaultPage implements OnDestroy {
  @ViewChild('sky') sky!:ElementRef<HTMLCanvasElement>;
  @HostListener('window:resize')
- redrawSky(){if(this.active)drawSky(this.sky.nativeElement,this.id);}
+ redrawSky(){
+   if(!this.active)return;
+   const canvas=this.field.nativeElement;
+   const mode=this.settings.value().graphics;
+   const {scale,fps}=display(mode,canvas.clientWidth,devicePixelRatio,480);
+   this.clock.reset(fps);
+   canvas.width=480*scale;canvas.height=760*scale;
+   drawSky(this.sky.nativeElement,this.id,scale);
+   this.paint();
+ }
+ private clock=new FrameClock();
+ private lastHud=0;
+ private reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ private appListener?:Promise<PluginListenerHandle>;
  @ViewChild('field') field!:ElementRef<HTMLCanvasElement>;
  private change=inject(ChangeDetectorRef);
  private audio=inject(AudioService);
@@ -32,12 +47,13 @@ export class AssaultPage implements OnDestroy {
  private listener?:PluginListenerHandle;
  private session=0;
  readonly android=Capacitor.getPlatform()==='android';
+ get steering(){return this.settings.steering;}
  readonly tiltStatus=signal('');
  private async enableTilt(){
    const token=++this.session;
    await this.settings.ready;
    const options=this.settings.value();
-   if(token!==this.session || !this.android || !options.tilt)return;
+   if(token!==this.session || !this.settings.steering)return;
    this.tiltStatus.set('Hold steady to centre');
    let neutral:{x:number;y:number;angle:number}|undefined;
    const handle=await Motion.addListener('orientation',({gamma,beta})=>{
@@ -48,7 +64,11 @@ export class AssaultPage implements OnDestroy {
        this.tiltStatus.set('Tilt + drag');
      }
      const pitch=(beta-neutral.y+540)%360-180;
-     this.game.tilt=flightTilt(gamma-neutral.x,pitch,angle,options.sensitivity);
+     const aim=flightTilt(gamma-neutral.x,pitch,angle,options.sensitivity);
+     for(const axis of ['x','y'] as const){
+       const old=this.game.tilt[axis];
+       this.game.tilt[axis]=aim[axis]===0?0:old+(aim[axis]-old)*.45;
+     }
    });
    if(token!==this.session){await handle.remove();return;}
    this.listener=handle;
@@ -72,7 +92,11 @@ export class AssaultPage implements OnDestroy {
  full=signal(false);
  error=signal('');
  ionViewDidEnter(){
-   this.active=true;this.redrawSky();
+   this.active=true;
+   if(this.android)this.appListener=App.addListener('appStateChange',state=>{
+     if(!state.isActive)this.pause();
+   });
+   void this.settings.ready.then(()=>this.redrawSky());
    this.game=new Assault(this.id);
    this.state.set('ready');
    this.paint();
@@ -81,13 +105,15 @@ export class AssaultPage implements OnDestroy {
  ionViewWillLeave(){
    if(!this.active)return;
    this.active=false;
+   void this.appListener?.then(handle=>handle.remove());
+   this.appListener=undefined;
    this.pause();
    if(document.fullscreenElement)void document.exitFullscreen();
  }
  ngOnDestroy(){this.ionViewWillLeave();}
  private paint(){
    const ctx=this.field.nativeElement.getContext('2d')!;
-   paint(ctx,this.game,this.settings.value().motionEffects && !matchMedia('(prefers-reduced-motion: reduce)').matches);
+   paint(ctx,this.game,this.settings.value().motionEffects && !this.reduced.matches);
  }
  start(){
    if(this.state()==='running')return;
@@ -101,11 +127,15 @@ export class AssaultPage implements OnDestroy {
  }
  private tick=(now:number)=>{
    if(!this.active||this.state()!=='running')return;
-   const g=this.game, hp=g.hp, kills=g.kills, score=g.score;
+   if(!this.clock.due(now)){this.frame=requestAnimationFrame(this.tick);return;}
+   const g=this.game, hp=g.hp, kills=g.kills, score=g.score,wave=g.wave;
    let dt=Math.max(0,Math.min(.06,(now-this.last)/1000));
    this.last=now;
    while(dt>0){const step=Math.min(dt,1/90);g.update(step);dt-=step;}
-   this.change.markForCheck();
+   if(hp!==g.hp || score!==g.score || wave!==g.wave || now-this.lastHud>=100){
+     this.lastHud=now;
+     this.change.markForCheck();
+   }
    if(hp>g.hp)this.audio.cue('damage');
    else if(kills!==g.kills || score!==g.score)this.audio.cue('crystal');
    this.paint();

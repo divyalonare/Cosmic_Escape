@@ -1,3 +1,4 @@
+import { PwaService } from '../../services/pwa.service';
 ﻿import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonToggle } from '@ionic/angular';
@@ -12,6 +13,7 @@ import { defaults } from '../../game/models/game-settings';
   styleUrl: './settings.page.scss'
 })
 export class SettingsPage {
+  readonly pwa=inject(PwaService);
   readonly settings = inject(SettingsService);
   readonly defaults = defaults;
   toggle(key: typeof this.switches[number][0], checked: boolean) {

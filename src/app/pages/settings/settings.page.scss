@@ -7,4 +7,6 @@ ion-toggle,label { display:flex; justify-content:space-between; padding:14px 0; 
 ion-toggle { width:100%; border-bottom:1px solid #47525f88; --track-background:#47525f; --track-background-checked:#c9b188; }
 input { width:100%; accent-color:#c9b188; }
 p { color:#bbc7d6; font-size:14px; line-height:1.5; }
-button { margin-top:20px; padding:12px 20px; background:#24394c; border-radius:7px; }
+button { margin:10px 8px 0 0; padding:12px 20px; background:#24394c; border-radius:7px; }
+
+select{width:100%;padding:12px;background:#122034;color:#e2d4bb;border:1px solid #638495;border-radius:6px}

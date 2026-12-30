@@ -2,6 +2,12 @@
   <main>
     <app-sky [menu]="true" />
     <a class="settings" routerLink="/settings">Settings</a>
+    @if(pwa.web){
+      <a class="availability" routerLink="/settings" aria-label="Installation and updates">{{pwa.update()?'Update ready':pwa.status()}}</a>
+      @if(pwa.prompt() && !pwa.installed() && !pwa.update()){
+        <button class="install" (click)="pwa.install()">Install game</button>
+      }
+    }
     <h1>Cosmic<br>Escape</h1>
     <div class="launch">
       <ion-button routerLink="/campaign">Campaign <span aria-hidden="true">→</span></ion-button>

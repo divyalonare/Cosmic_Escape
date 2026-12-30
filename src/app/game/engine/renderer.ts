@@ -6,7 +6,7 @@ import { Asteroid } from '../entities/asteroid';
 
 // Reuse the fixed silhouettes across frames. Coordinates and light still change.
 const paths = new Map<string, Path2D>();
-function shape(data: string): Path2D {
+export function shape(data: string): Path2D {
   let path = paths.get(data);
   if (!path) {
     path = new Path2D(data);

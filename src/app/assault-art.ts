@@ -1,14 +1,14 @@
 ﻿import {Assault} from './game/assault';
-import {drawShip} from './game/engine/renderer';
+import {drawShip,shape} from './game/engine/renderer';
 
 const shells=[
  'M-21 -12L-7 -5L0 -11L7 -5L21 -12L16 4L6 11L0 18L-6 11L-16 4Z',
  'M-20 0Q-19 -21 0 -17Q20 -21 20 0L12 15L6 9L0 20L-6 9L-12 15Z',
  'M-23 13L-16 -15L-5 -9L0 -18L5 -9L16 -15L23 13L11 4L5 16L-5 16L-11 4Z'
-].map(s=>new Path2D(s));
+].map(s=>shape(s));
 const colors=['#e0a568','#84c3ac','#aea6df'];
 export function paint(c:CanvasRenderingContext2D,g:Assault,animate:boolean){
- c.setTransform(2,0,0,2,0,0);
+ c.setTransform(c.canvas.width/480,0,0,c.canvas.height/760,0,0);
  const t=animate?g.time:0;
  const disc=(x:number,y:number,r:number,color:string)=>{
    c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill();
@@ -20,15 +20,15 @@ export function paint(c:CanvasRenderingContext2D,g:Assault,animate:boolean){
      c.strokeStyle='#a4d7ec';c.lineWidth=2;
      for(const r of [22,32,42]){c.beginPath();c.arc(0,0,r,0,7);c.stroke();}
    }
-   c.fillStyle='#698eac'; c.fill(new Path2D('M-44 20L-32 -12L-10 -18L0 -35L10 -18L32 -12L44 20L0 10Z'));
+   c.fillStyle='#698eac'; c.fill(shape('M-44 20L-32 -12L-10 -18L0 -35L10 -18L32 -12L44 20L0 10Z'));
    c.fillStyle='#c1eced';c.fillRect(-23,-5,46,6);c.fillRect(-36,25,72*g.transport/100,4);c.restore();
  }
  for(const r of g.rocks){
    c.save();c.translate(r.x,r.y);c.rotate(t+r.x);
-   const rock=new Path2D('M-24 -10L-12 -23L11 -25L24 -9L19 13L5 25L-13 20L-25 5Z');
+   const rock=shape('M-24 -10L-12 -23L11 -25L24 -9L19 13L5 25L-13 20L-25 5Z');
    c.fillStyle='#806e60';c.fill(rock);c.strokeStyle='#d9c5a6';c.stroke(rock);
    disc(-6,-9,7,'#554941');disc(8,7,5,'#544740');
-   if(r.hp===1){c.strokeStyle='#ffc883';c.lineWidth=2;c.stroke(new Path2D('M-12 -23L2 -3L-6 6L5 25M2 -3L24 -9'));}
+   if(r.hp===1){c.strokeStyle='#ffc883';c.lineWidth=2;c.stroke(shape('M-12 -23L2 -3L-6 6L5 25M2 -3L24 -9'));}
    c.restore();
  }
  for(const d of g.drops){
@@ -51,10 +51,10 @@ export function paint(c:CanvasRenderingContext2D,g:Assault,animate:boolean){
      for(const side of [-1,1]){
        c.save();c.scale(side,1);
        c.rotate(Math.sin(t*3)*.09);
-       const wing=new Path2D('M8 -19L58 -39L71 -16L54 42L40 12L7 25Z');
+       const wing=shape('M8 -19L58 -39L71 -16L54 42L40 12L7 25Z');
        c.fillStyle=g.id===7?'#62758b':g.id===3?'#8074a1':'#b67451';c.fill(wing);
        c.strokeStyle='#e2d4bb';c.stroke(wing);
-       c.fillStyle='#203048';c.fill(new Path2D('M29 -4L56 -25L50 12Z'));
+       c.fillStyle='#203048';c.fill(shape('M29 -4L56 -25L50 12Z'));
        disc(48,-4,6,'#f7b48c');c.restore();
      }
      disc(0,0,36,'#131a30');disc(0,0,29,a.flash?'#fff':'#c06055');
@@ -68,7 +68,7 @@ export function paint(c:CanvasRenderingContext2D,g:Assault,animate:boolean){
    }
    if(g.jammer){
      c.strokeStyle='#ffe787'; c.lineWidth=2;
-     c.stroke(new Path2D('M-26 -16V18M26 -16V18M-26 0H26'));
+     c.stroke(shape('M-26 -16V18M26 -16V18M-26 0H26'));
    }
    c.rotate(a.dive>0?.14:Math.sin(t*3+a.index)*.08);
    c.strokeStyle='#090f1f';c.lineWidth=2;

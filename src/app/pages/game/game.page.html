@@ -8,7 +8,7 @@
         <section role="status">
           <h1>Get ready</h1>
           <strong>{{ countdown() }}</strong>
-          <p>{{ android && settings.value().tilt ? 'Hold your phone steady in portrait to calibrate.' : 'Use the arrow keys or hold either side to steer.' }}</p>
+          <p>{{ settings.steering ? 'Hold your phone steady in portrait to calibrate.' : 'Use the arrow keys or hold either side to steer.' }}</p>
         </section>
       }
       @case ('playing') {

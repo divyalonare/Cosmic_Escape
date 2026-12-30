@@ -433,3 +433,32 @@ test('new Endless runs start at level one with no rescues',()=>{
   assert.equal(g.difficulty,'Patrol');
   assert.equal(g.carrier,false);
 });
+
+const {FrameClock,display}=require('../dist/tests/display');
+test('render profiles preserve logical coordinates and cap display density',()=>{
+  assert.deepEqual(display('saver',420,3,480),{scale:1,fps:30});
+  assert.deepEqual(display('auto',400,1.6,480),{scale:1.5,fps:60});
+  assert.equal(display('auto',720,4,480).scale,2);
+  assert.equal(display('high',390,2,480).fps,120);
+});
+test('frame pacing respects target FPS on high refresh displays',()=>{
+  for(const hz of [60,90,120,144])for(const rate of [30,60,120]){
+    const clock=new FrameClock();clock.reset(rate);
+    let count=0;
+    for(let i=0;i<hz*10;i++)if(clock.due(1000*i/hz))count++;
+    assert.ok(Math.abs(count-10*Math.min(hz,rate))<=1,hz+' Hz at '+rate+' FPS: '+count);
+  }
+});
+test('expired shots can be reused without retaining their old velocity',()=>{
+  const g=new Assault();
+  g.update(.01);
+  const first=g.bolts[0];
+  first.y=-100;
+  first.vx=20;
+  g.update(.01);
+  assert.equal(g.bolts.length,0);
+  for(let i=0;i<20;i++)g.update(.01);
+  assert.equal(g.bolts[0],first);
+  assert.equal(first.vx,0);
+  assert.equal(first.vy,-710);
+});

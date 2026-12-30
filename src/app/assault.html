@@ -35,7 +35,7 @@
         @if(!id && state()!=='over'){
           <small>Ⅱ Twin lasers · S Shield · » Rapid fire · + Repair</small>
         }
-        @if(android && state()!=='over'){<small>Slide in any direction. Hold steady at launch to centre tilt.</small>}
+        @if(steering && state()!=='over'){<small>Slide in any direction. Hold steady at launch to centre tilt.</small>}
         @if(!id && state()!=='paused'){
           <a routerLink="/last-stand">Replay story</a>
         }
@@ -55,7 +55,7 @@
     <button [disabled]="game.cooldown>0" (click)="game.pulse()">Pulse · {{game.cooldown ? game.cooldown.toFixed(1)+'s' : '[E]'}}</button>
   } @else if(game.rescue && state()==='running'){
     <button (click)="missile()">Missile · {{game.missiles}} [Space]</button>
-  } @else { <span>{{android ? tiltStatus() || 'Drag to steer' : 'WASD / Arrows · Drag to steer'}}</span> }
+  } @else { <span>{{steering ? tiltStatus() || 'Drag to steer' : 'WASD / Arrows · Drag to steer'}}</span> }
   @if(state()==='running'){<button (click)="pause()">Ⅱ Pause</button>}
 </footer>
 </main>

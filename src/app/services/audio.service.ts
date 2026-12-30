@@ -1,5 +1,7 @@
 ﻿import { effect, inject, Injectable } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
+import { App } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { SettingsService } from './settings.service';
 
 type Track = 'orbit' | 'menu' | 'campaign';
@@ -18,10 +20,19 @@ export class AudioService {
   private selected?: Track;
   private unlocked = false;
   private loaded = false;
+  private foreground=true;
   private briefing = false;
 
   constructor() {
     const router = inject(Router);
+    if(Capacitor.isNativePlatform()){
+      void App.addListener('appStateChange',({isActive})=>{
+        this.foreground=isActive;
+        if(!isActive)void this.context?.suspend().catch(()=>{});
+        else if(this.unlocked)void this.context?.resume().catch(()=>{});
+        this.refresh();
+      });
+    }
     router.events.subscribe(event => {
       if (!(event instanceof NavigationEnd)) return;
       const page = event.urlAfterRedirects.split(/[/?#]/)[1];
@@ -63,7 +74,7 @@ export class AudioService {
   }
 
   private refresh(enabled = this.settings.value().music) {
-    const active = enabled && this.loaded && this.unlocked && !document.hidden;
+    const active = enabled && this.foreground && this.loaded && this.unlocked && !document.hidden;
     if (active && this.selected && !this.tracks.has(this.selected)) {
       const track = new Audio('assets/sounds/' + this.selected + '.mp3');
       track.loop = true;

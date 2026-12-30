@@ -5,6 +5,7 @@
   "scripts": {
     "start": "ng serve",
     "build": "ng build",
+    "postbuild": "node scripts/build-offline.mjs",
     "test": "tsc --ignoreConfig --module node16 --target es2022 --skipLibCheck --rootDir src/app/game --outDir dist/tests src/app/game/assault.ts src/app/game/engine/game-engine.ts && node --test tests/game.cjs"
   },
   "dependencies": {

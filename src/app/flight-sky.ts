@@ -1,8 +1,8 @@
 // The landscape spans the viewport. Only the transparent layer above it uses flight coordinates.
-export function drawSky(canvas:HTMLCanvasElement,id:number){
+export function drawSky(canvas:HTMLCanvasElement,id:number,maxScale=2){
   const w=canvas.clientWidth,h=canvas.clientHeight;
   if(!w||!h)return;
-  const scale=Math.min(2,window.devicePixelRatio||1);
+  const scale=Math.min(maxScale,window.devicePixelRatio||1);
   canvas.width=w*scale;canvas.height=h*scale;
   const c=canvas.getContext('2d')!;
   c.scale(scale,scale);

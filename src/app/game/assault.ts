@@ -6,7 +6,17 @@ interface Alien extends Point {
 }
 interface Shot extends Point {vx:number;vy:number}
 const clamp=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,x));
-const near=(a:Point,b:Point,r:number)=>Math.hypot(a.x-b.x,a.y-b.y)<r;
+const near=(a:Point,b:Point,r:number)=>(a.x-b.x)**2+(a.y-b.y)**2<r*r;
+
+// Compact the active list in place and reuse expired projectiles across waves.
+function retain<T>(items:T[],keep:(item:T)=>boolean,pool?:T[]){
+  let end=0;
+  for(const item of items){
+    if(keep(item))items[end++]=item;
+    else if(pool && pool.length<96)pool.push(item);
+  }
+  items.length=end;
+}
 export const patterns=['Vanguard','Orbit','Grid'];
 
 const operations:Record<number,string[]> = {
@@ -179,6 +189,12 @@ export class Assault {
 
   player={x:240,y:624};
   aliens:Alien[]=[];
+  private spare:Shot[]=[];
+  private fire(list:Shot[],x:number,y:number,vx:number,vy:number){
+    const shot=this.spare.pop()??{x,y,vx,vy};
+    shot.x=x;shot.y=y;shot.vx=vx;shot.vy=vy;
+    list.push(shot);
+  }
   shots:Shot[]=[];
   bolts:Shot[]=[];
   sparks:(Point & {age:number})[]=[];
@@ -272,7 +288,7 @@ export class Assault {
     this.reload-=dt;
     if(this.reload<=0){
       this.reload+=this.rapid>0?.095:.19;
-      for(const offset of this.twin?[-10,10]:[0])this.bolts.push({x:p.x+offset,y:p.y-23,vx:0,vy:-710});
+      for(const offset of this.twin?[-10,10]:[0])this.fire(this.bolts,p.x+offset,p.y-23,0,-710);
     }
     const hurt=()=>{
       if(this.grace>0||this.shield)return;
@@ -297,7 +313,7 @@ export class Assault {
       }
       if(near(a,p,this.boss?62:30))hurt();
     }
-    const ready=this.aliens.filter(a=>!a.dive && a.y>40);
+    const ready=t>=this.volley || (!this.boss && !this.jammer && t>=this.diveAt) ? this.aliens.filter(a=>!a.dive && a.y>40):[];
     if(!this.boss && !this.jammer && t>=this.diveAt && ready.length){
       const a=ready[Math.floor(Math.random()*ready.length)];
       a.dive=.001;a.origin={x:a.x,y:a.y};a.aim={x:p.x,y:820};
@@ -309,11 +325,11 @@ export class Assault {
       const angle=escort?Math.atan2(700-a.y,240-a.x):Math.atan2(p.y-a.y,p.x-a.x);
       const speed=this.id?190+this.pressure*12:Math.min(340,190+this.wave*8);
       for(const offset of this.boss ? (a.hp<a.max/2?[-.56,-.28,0,.28,.56]:[-.3,0,.3]) : this.pattern===2?[-.25,0,.25]:[0]){
-        this.shots.push({x:a.x,y:a.y,vx:speed*Math.cos(angle+offset),vy:speed*Math.sin(angle+offset)});
+        this.fire(this.shots,a.x,a.y,speed*Math.cos(angle+offset),speed*Math.sin(angle+offset));
       }
       this.volley=t+(this.id>=8?.82-this.pressure*.09:this.id?1.45:0)+Math.max(.58,1.15-this.wave*.055);
     }
-    this.shots=this.shots.filter(s=>{
+    retain(this.shots,s=>{
       s.x+=s.vx*dt;s.y+=s.vy*dt;
       if(this.defending && near(s,{x:240,y:700},28)){
         this.transport=Math.max(0,this.transport-(this.id===10?18:this.id===13?13:10));
@@ -321,8 +337,8 @@ export class Assault {
       }
       if(near(s,p,17)){hurt();return false;}
       return s.y<770&&s.y>-10&&s.x>-10&&s.x<490;
-    });
-    this.bolts=this.bolts.filter(s=>{
+    },this.spare);
+    retain(this.bolts,s=>{
       s.y+=s.vy*dt;
       const rock=this.rocks.find(r=>r.hp>0&&near(s,r,27));
       if(rock){
@@ -346,8 +362,8 @@ export class Assault {
       if(--a.hp===0)this.destroy(a);
       else if(this.carrier && a.hp===Math.floor(a.max/2))this.supply(a);
       return false;
-    });
-    this.sparks=this.sparks.filter(s=>(s.age+=dt)<.4);
+    },this.spare);
+    retain(this.sparks,s=>(s.age+=dt)<.4);
     if(!this.hp || !this.transport){this.won=false;return;}
     if(this.debris)return;
     if(this.id===3 && this.wave===3)return;
